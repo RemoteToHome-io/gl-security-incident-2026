@@ -42,6 +42,16 @@ evidence.
   says it is "generally unable to process complaints submitted to us by email".
 - The registrar controls the domain; Cloudflare stands in front of the server behind it. Report to both.
 
+**Credit.** The six domains were first mapped publicly by the forum user rdizzie: their registration
+dates in [post 18](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/18)
+(22 November), and in [post 50](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/50)
+(24 November) three registration waves, each with its own registrars and its own pair of Cloudflare
+name servers. We checked the registration dates and name servers in the registries' records ourselves.
+rdizzie also set out why reporting all of them matters, in
+[post 52](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/52):
+spread over three registrars and separate Cloudflare accounts, the operator can keep control
+"until ALL registrars, hosting providers, and Cloudflare turn everything off".
+
 ## Template for a registrar
 
 One email per registrar, naming only that registrar's domains. Replace the parts in square brackets;
