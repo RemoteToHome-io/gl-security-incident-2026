@@ -112,6 +112,11 @@ we have links them to those. If your DNS resolver keeps a query log, look for th
 asks for one of them should be checked at once. Blocking them stops the loader from fetching the
 second stage; it does not remove anything.
 
+*Added 28 November 2026:* on 28 November between 18:07 and 18:14 UTC all eight names still resolved
+and still answered our requests, and all six domains were still registered with no
+hold. `gl-inet.top`, the KVM implant's look-alike name below, is now suspended at its registry. Who
+to report each domain to, with templates: [docs/takedown.md](takedown.md).
+
 *Added 24 November 2026.* Registration of these names, and of the KVM implant's look-alike name,
 looked up by us in the registries' own records on 24 November 2026 (times UTC):
 

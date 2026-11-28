@@ -1,0 +1,201 @@
+# Taking down the attackers' servers: what is still up, and how you can report it
+
+*Added 28 November 2026. Part of [the incident pages](../README.md).*
+
+**In short:** the server used in the attack of 19 and 20 November is down; its provider suspended it
+after our report. The older backdoor's servers are not. On 28 November all eight of them were still
+answering, on six domains that are still registered and sit behind Cloudflare. We have reported all of them.
+You can too, whether or not the backdoor was on your own router; owners whose routers carried it
+have first-hand evidence to add. This page has everything you need: who to write to, what to write, and how to fill in
+Cloudflare's form.
+
+**Do not contact these servers yourself, and do not run anything taken from an infected router.**
+You do not need to: everything below can be reported from this page and from your own router's
+evidence.
+
+## How you can help, in four steps
+
+1. **Email each registrar** about its domains, using the [registrar template](#template-for-a-registrar).
+   Three emails in all.
+2. **File one Cloudflare report per hostname**, eight in all, using the
+   [field-by-field guide](#cloudflares-form-field-by-field).
+3. **If the backdoor was on your own router, say so** in every report: the date on its file
+   `/bin/ulogd` and, if you decoded it, which server names it used. Send only your own router's details.
+4. **Keep any reply** you get. If it says the domain or service was suspended, tell us through an issue
+   on this repository and we will update the table below.
+
+## What to report, and to whom
+
+| Domain | Server names (hostnames) | Registrar | Registrar's abuse address |
+|---|---|---|---|
+| `adguardns.com` | `cdn.adguardns.com`, `up.adguardns.com` | NameCheap, Inc. | `abuse@namecheap.com` |
+| `openwrt-project.org` | `cdn.openwrt-project.org` | NameCheap, Inc. | `abuse@namecheap.com` |
+| `adguardns.org` | `cdn.adguardns.org`, `up.adguardns.org` | Name.com, Inc. | `abuse@name.com` |
+| `adxinsight.com` | `cdn.adxinsight.com` | Name.com, Inc. | `abuse@name.com` |
+| `adsanalypro.com` | `up.adsanalypro.com` | Name.com, Inc. | `abuse@name.com` |
+| `lede-openproject.org` | `cdn.lede-openproject.org` | GoDaddy.com, LLC | `abuse@godaddy.com` |
+
+- The registrars and their abuse addresses are from each domain's own registry record (RDAP), read on
+  28 November 2026.
+- **Cloudflare** stands in front of all six. It takes reports through its web form at
+  <https://abuse.cloudflare.com>, not by email: its [reporting page](https://www.cloudflare.com/trust-hub/reporting-abuse/)
+  says it is "generally unable to process complaints submitted to us by email".
+- The registrar controls the domain; Cloudflare stands in front of the server behind it. Report to both.
+
+## Template for a registrar
+
+One email per registrar, naming only that registrar's domains. Replace the parts in square brackets;
+delete the bracketed paragraph about your own router if the backdoor was not on it.
+
+To: `[the registrar's abuse address, from the table]`
+
+Subject:
+```
+Malware command-and-control: [the domains] (backdoor on compromised GL.iNet routers)
+```
+
+Body:
+```
+Hello,
+
+I am reporting [this domain / these domains], registered through [registrar], used as command-and-control servers for a backdoor installed on compromised GL.iNet routers:
+
+- [domain] (server [hostname])
+
+The backdoor was installed on GL.iNet routers from September 2025 to May 2026. It starts at every boot, reports the router's serial number, addresses, model and firmware to these servers, and downloads a second program that can run any command on the router and open a proxy into the network behind it. GL.iNet's security notice acknowledges it: https://www.gl-inet.com/blogs/blog/glinet-security-notice-2026-11-20
+
+The server names are in the backdoor's own files, decoded here with file hashes:
+https://github.com/RemoteToHome-io/gl-security-incident-2026/blob/main/docs/older-backdoor-loader.md
+https://github.com/RemoteToHome-io/gl-security-incident-2026/blob/main/docs/older-backdoor-second-stage.md
+
+Status on 28 November 2026, when all of these servers were still answering:
+https://github.com/RemoteToHome-io/gl-security-incident-2026/blob/main/docs/takedown.md
+
+[I found this backdoor on my own GL.iNet [model] router. Its files are dated [date]. Its loader used [server names].]
+
+I am asking you to:
+1. Suspend [the domain(s)].
+2. Preserve the registrant and account records for law enforcement and for GL.iNet's investigation.
+3. Confirm receipt and tell me whether action was taken.
+
+Regards,
+[your name]
+```
+
+## Cloudflare's form, field by field
+
+Go to <https://abuse.cloudflare.com> and choose the category **Phishing & Malware**. The form takes
+**one hostname per report**: all the URLs in one report must share a hostname, so the eight hostnames
+need eight reports. The field names below are the form's own, as it showed them on 28 November 2026.
+
+| Field | What to enter |
+|---|---|
+| Your full name, Your email address, Confirm email address | Yours. Required |
+| Title, Company name, Telephone | Optional |
+| **Evidence URLs** | The URLs for **one** hostname, from the table below. The form refuses URLs on more than one hostname |
+| **Logs or other evidence of abuse** | The evidence text below, with the hostname filled in. The form says this field "may be released by Cloudflare to third parties such as the Lumen Database": put nothing in it that you would not publish |
+| Targeted Brand | Leave empty. These are not phishing pages; the names imitate AdGuard and OpenWrt, but nothing we have links them to those projects |
+| Reporter current country | Optional |
+| User agent | Optional. Leave empty unless you saw the servers yourself, which you should not need to |
+| Comments | Optional. The form says comments are kept inside Cloudflare, except for reports it delegates to the site's owner. A line saying this is one of eight reports for the same operator helps Cloudflare link them |
+| Please forward my report to the website hosting provider | Yes. The host is the one that can switch the server off |
+| Include my name and contact information ... to the website hosting provider | Your choice. It lets the host ask you for evidence |
+| Please forward my report to the website owner | In our reports this box could not be unchecked |
+| Include my name and contact information ... to the website owner | **No.** The website owner here is the operator of the backdoor |
+| DSA certification of bona fide belief | Tick it if you believe the report is accurate. The form says Cloudflare may require it before acting, where the site uses Cloudflare's hosting services |
+| Verify you are human, Submit | Yours to do |
+
+**The eight hostnames, and what to put in Evidence URLs for each:**
+
+| Report | Hostname | Evidence URLs | What the backdoor uses it for |
+|---|---|---|---|
+| 1 | `cdn.adguardns.com` | `https://cdn.adguardns.com/v1/gl/access` and `https://cdn.adguardns.com/v1/gl/download` | loader: reports the router, downloads the second stage |
+| 2 | `up.adguardns.com` | `https://up.adguardns.com/v1/gl/instance` | second stage: checks in for orders |
+| 3 | `cdn.adguardns.org` | `https://cdn.adguardns.org/v1/gl/access` and `https://cdn.adguardns.org/v1/gl/download` | loader |
+| 4 | `up.adguardns.org` | `https://up.adguardns.org/v1/gl/instance` | second stage |
+| 5 | `cdn.lede-openproject.org` | `https://cdn.lede-openproject.org/v1/gl/access` and `https://cdn.lede-openproject.org/v1/gl/download` | loader |
+| 6 | `cdn.adxinsight.com` | `https://cdn.adxinsight.com/v1/gl/access` and `https://cdn.adxinsight.com/v1/gl/download` | loader |
+| 7 | `cdn.openwrt-project.org` | `https://cdn.openwrt-project.org/v1/gl/access` and `https://cdn.openwrt-project.org/v1/gl/download` | loader |
+| 8 | `up.adsanalypro.com` | `https://up.adsanalypro.com/v1/gl/instance` | second stage |
+
+**Evidence text** (replace `[hostname]` and the role sentence; delete the last bracketed paragraph if the
+backdoor was not on your router):
+
+```
+[hostname] is a command-and-control server of a backdoor installed on compromised GL.iNet routers from September 2025 to May 2026. The same operator uses eight hostnames on six domains behind Cloudflare: cdn.adguardns.com, up.adguardns.com, cdn.adguardns.org, up.adguardns.org, cdn.lede-openproject.org, cdn.adxinsight.com, cdn.openwrt-project.org and up.adsanalypro.com. I am filing one report per hostname, as this form requires.
+
+[For a cdn. hostname:] The backdoor's loader reports each router's serial number, addresses, model and firmware to this hostname (/v1/gl/access) and downloads a second-stage program from it (/v1/gl/download).
+[For an up. hostname:] The backdoor's second stage, a program that can run any command on the router and open a proxy into the network behind it, checks in with this hostname (/v1/gl/instance).
+
+The hostname is in the backdoor's own files. Decoding and file hashes:
+https://github.com/RemoteToHome-io/gl-security-incident-2026/blob/main/docs/older-backdoor-loader.md
+https://github.com/RemoteToHome-io/gl-security-incident-2026/blob/main/docs/older-backdoor-second-stage.md
+Status on 28 November 2026, when this hostname was still answering:
+https://github.com/RemoteToHome-io/gl-security-incident-2026/blob/main/docs/takedown.md
+
+Please stop serving this hostname, forward this report to the hosting provider of the server behind it, and preserve the account records for law enforcement and for GL.iNet's investigation. GL.iNet's security notice: https://www.gl-inet.com/blogs/blog/glinet-security-notice-2026-11-20
+
+[I found this backdoor on my own GL.iNet router. Its files are dated [date].]
+```
+
+## Status on 28 November 2026
+
+**The older backdoor (installed from September 2025 to May 2026).** Its loader and second stage use
+eight server names on six domains ([loader](older-backdoor-loader.md),
+[second stage](older-backdoor-second-stage.md)).
+
+| Domain | Registry status, 17:57 UTC | Answering, 18:07 to 18:14 UTC |
+|---|---|---|
+| `adguardns.com` | registered, no hold, Cloudflare name servers | yes |
+| `adguardns.org` | registered, no hold, Cloudflare name servers | yes |
+| `adxinsight.com` | registered, no hold, Cloudflare name servers | yes |
+| `adsanalypro.com` | registered, no hold, Cloudflare name servers | yes |
+| `lede-openproject.org` | registered, no hold, Cloudflare name servers | yes |
+| `openwrt-project.org` | registered, no hold, Cloudflare name servers | yes |
+
+- **Registry status** is the registries' own RDAP record. All six are registered until dates between
+  July 2027 and August 2028.
+- **"Answering"** means: each of the eight names resolved to Cloudflare's addresses, accepted a
+  connection, and answered our requests with pages from an nginx web server. On the backdoor's own
+  paths (`/v1/gl/access`, `/v1/gl/download`, `/v1/gl/instance`) it answered a plain request with
+  `404`. The backdoor itself sends POST requests, which we did not send, so this does not show whether
+  it would still hand out its program. It shows that the servers are up.
+- The servers gave two versions of the nginx web server: one on `adguardns.com` and `adguardns.org`,
+  another on the other four domains. That split follows the two builds of the backdoor we found on
+  routers (42 routers and 7). It shows two versions, not how many machines.
+
+**The attack of November 2026.**
+
+| Target | Status, 28 November 2026 |
+|---|---|
+| `170.39.226.219`, the remote shells' server | no connection on any of the five ports the shells used; the provider suspended the server on 21 November ([attacker infrastructure](attacker-infrastructure.md#abuse-report)) |
+| `66.245.219.252`, the KVM implant's report server | no connection on port 8899 or 8000 |
+| `65.20.71.131` (reported by others) | no connection on port 5912 or 8000 |
+| `gl-inet.top`, the KVM implant's look-alike name | **suspended at the registry** ("server hold" in its RDAP record at 17:57 UTC, which it did not have on 24 November); it no longer resolves |
+
+"No connection" means our connection attempts timed out. That fits a server that is down, an address
+that is no longer routed, or a firewall that drops our traffic; from one place we cannot tell these
+apart.
+
+**How we checked.** On 28 November, from a VPN exit, as a single authorised check: a DNS lookup of each
+name, a connection to the listed ports, a TLS handshake, and plain HTTP `HEAD` and `GET` requests with
+nothing sent in them. Nothing in the backdoor's own protocol was sent, and nothing was downloaded. Every
+command and answer is recorded.
+
+## What we have sent
+
+| Date | To | What | Answer |
+|---|---|---|---|
+| 21 November 2026 | the hosting provider of `170.39.226.219` | abuse report | server suspended the same day ([attacker infrastructure](attacker-infrastructure.md#abuse-report)) |
+| 22 November 2026 | Cloudflare | *Not ours (Reported):* GL.iNet told us all six domains, the eight hostnames and three addresses had already been reported to Cloudflare on 22 November, with no response by 28 November. We have not seen those reports | none by 28 November, as GL.iNet told it |
+| 28 November 2026 | NameCheap (`abuse@namecheap.com`) | `adguardns.com`, `openwrt-project.org` | none yet |
+| 28 November 2026 | Name.com (`abuse@name.com`) | `adguardns.org`, `adxinsight.com`, `adsanalypro.com` | none yet |
+| 28 November 2026 | GoDaddy (`abuse@godaddy.com`) | `lede-openproject.org` | none yet |
+| 28 November 2026 | Cloudflare (web form) | eight reports, one per hostname | none yet |
+
+## Limits
+
+- One check, from one place, at one time. A server can come back, move, or answer others differently.
+- We did not send the backdoor's own requests, so we do not know what its servers would hand a router
+  today.
+- The registrars' and Cloudflare's processes are theirs; we do not know how they weigh a report.

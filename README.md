@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-28 07:40 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-28 19:57 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -26,6 +26,17 @@ partner supporting our common customers.
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 28 November 2026, evening: the older backdoor's servers are still up. Help report them.**
+>
+> - **All eight of the older backdoor's server names were still answering on 28 November,** on six
+>   domains, all still registered and behind Cloudflare. The address used for the attack of 19 and
+>   20 November, and the KVM implant's server, did not accept our connections, and the KVM implant's
+>   look-alike name `gl-inet.top` is suspended at its registry.
+> - **We reported all six domains to their registrars, and all eight hostnames to Cloudflare, on
+>   28 November.** Who to report each domain to, with templates and a field-by-field guide to
+>   Cloudflare's form, is on [docs/takedown.md](docs/takedown.md). If you found the backdoor on your own router, say so in
+>   your report. Do not contact these servers yourself.
 
 > **New, 28 November 2026: GL.iNet's COO takes responsibility, and GL.iNet's site notice now
 > covers the older backdoor.**
@@ -1132,6 +1143,8 @@ again by hand):
 
 ## More detail
 
+- [docs/takedown.md](docs/takedown.md): which of the attackers' servers were still up on
+  28 November, who to report each domain to, and templates for registrars and Cloudflare
 - [docs/cleanup-test.md](docs/cleanup-test.md): what we planted on a test router and what was
   still there after an upgrade with settings, a factory reset and a reinstall, marker by marker.
 - [docs/technical-breakdown.md](docs/technical-breakdown.md): the long version: the flaw line by

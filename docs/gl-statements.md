@@ -282,6 +282,10 @@ Alfie Zhao, who introduces himself as the co-founder and COO of GL.iNet. *Update
 the post was edited again at 02:09 UTC (version 3), after a user reported at 02:02 UTC that the links
 in it did not work. The change rejoins the two addresses in the paragraph on official updates, which
 had been broken across lines; we compared versions 2 and 3 and the words are otherwise the same.
+*Updated 28 November 2026, 19:35 UTC:* edited again at 09:05 UTC (version 4) and by 17:31 UTC
+(version 7; we hold versions 4 and 7, not 5 and 6). Compared with version 3, the only change in the
+versions we hold is the list of people thanked, now given by forum name instead of Reddit name (every
+name in version 7).
 
 According to the subreddit's moderators, the same message was posted in r/GlInet by the moderator
 u/wickedwarlock84, signed by Alfie Zhao, and the COO's own Reddit account is u/Alfie_GLiNet
@@ -307,7 +311,8 @@ What it says:
 - **Longer term:** a common firmware base, so that a security fix is built once and reaches every
   model.
 - **Thanks.** It thanks community members by their Reddit names, among them RemoteToHome, and
-  says that some of the people who have helped are GL.iNet employees.
+  says that some of the people who have helped are GL.iNet employees. *Updated 28 November 2026:*
+  from version 4 the names are given as forum names (all of them by version 7).
 
 On 28 November at 00:24 UTC the same account answered a user in that topic: "Definitely will get
 new guys in security team and enhance security."
@@ -512,7 +517,7 @@ GL.iNet staff, and is not listed here.
 | 2026-11-26 09:15:07 | will.qiu | To a user asking about a `stubby` account and `netifyd` on an MT5000: after an upgrade past v4.9 that keeps settings, the `stubby` account staying in `/etc/passwd` is normal (older firmware used it for DNS over TLS, shell `/bin/false`); `netifyd` is not in the base image under `/rom` and is installed separately when DPI features are enabled. | [73070/147](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/147) |
 | 2026-11-27 16:16:18 | alzhao | To a user who said the remote-terminal component (rtty) was what was affected: "We will get this beast under control." | [73056/278](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/278) |
 | 2026-11-27 16:17:00 | alzhao | To a user who said GL.iNet should not ship closed-source firmware: the source code will be audited by a security audit firm (the post says "security audit firmware"). | [73056/279](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/279) |
-| 2026-11-27 23:49:34 | alzhao | Opens a new topic with a message signed by Alfie Zhao, co-founder and COO: takes responsibility for the communication; outside legal and forensic team; security audit; a report to follow. See [its entry](#a-message-from-glinets-coo-27-november-2026). Edited 23:52 UTC, and on 28 November at 02:09 UTC to repair two links. | [73365/1](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365) |
+| 2026-11-27 23:49:34 | alzhao | Opens a new topic with a message signed by Alfie Zhao, co-founder and COO: takes responsibility for the communication; outside legal and forensic team; security audit; a report to follow. See [its entry](#a-message-from-glinets-coo-27-november-2026). Edited 23:52 UTC, and on 28 November at 02:09 UTC to repair two links; again at 09:05 and by 17:31 UTC, changing the list of people thanked. | [73365/1](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365) |
 | 2026-11-28 00:24:14 | alzhao | To a user who said even a large team struggles to keep such software safe: "Definitely will get new guys in security team and enhance security." | [73365/3](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/3) |
 | 2026-11-28 04:15:19 | bruce | To a user who reported that the links in the COO's message did not work: "Thank you for the reminder. Corrected it." | [73365/8](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/8) |
 
