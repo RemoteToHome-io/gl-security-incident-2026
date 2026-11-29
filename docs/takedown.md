@@ -9,6 +9,10 @@ You can too, whether or not the backdoor was on your own router; owners whose ro
 have first-hand evidence to add. This page has everything you need: who to write to, what to write, and how to fill in
 Cloudflare's form.
 
+*Update, 29 November 2026:* all eight server names still resolved on 29 November, and none of the
+six domains had a hold at its registry; `gl-inet.top` stays suspended. Details, and one community
+member's reports: [update of 29 November](#update-29-november-2026).
+
 **Do not contact these servers yourself, and do not run anything taken from an infected router.**
 You do not need to: everything below can be reported from this page and from your own router's
 evidence.
@@ -202,6 +206,55 @@ command and answer is recorded.
 | 28 November 2026 | Name.com (`abuse@name.com`) | `adguardns.org`, `adxinsight.com`, `adsanalypro.com` | none yet |
 | 28 November 2026 | GoDaddy (`abuse@godaddy.com`) | `lede-openproject.org` | none yet |
 | 28 November 2026 | Cloudflare (web form) | eight reports, one per hostname | none yet |
+
+## Update, 29 November 2026
+
+**In short:** on 29 November all eight server names still resolved, and none of the six domains had
+a hold at its registry. GoDaddy told another reporter on 23 November that it had taken "appropriate
+action" on `lede-openproject.org`. That domain still has no hold at its registry, and its server
+name still resolves. `gl-inet.top` stays suspended.
+
+### Our check, 29 November 2026, finished 05:27 UTC
+
+| Domain | Registry status (RDAP) | Server names resolve (DNS, through 1.1.1.1) |
+|---|---|---|
+| `adguardns.com` | registered, no hold | `cdn.`, `up.`: yes, Cloudflare addresses |
+| `adguardns.org` | registered, no hold | `cdn.`, `up.`: yes, Cloudflare addresses |
+| `adxinsight.com` | registered, no hold | `cdn.`: yes, Cloudflare addresses |
+| `adsanalypro.com` | registered, no hold | `up.`: yes, Cloudflare addresses |
+| `lede-openproject.org` | registered, no hold; four statuses beginning "client" (delete, renew, transfer and update prohibited) | `cdn.`: yes, Cloudflare addresses |
+| `openwrt-project.org` | registered, no hold | `cdn.`: yes, Cloudflare addresses |
+| `gl-inet.top` | **server hold** | no (NXDOMAIN) |
+
+- This check is DNS and the registries' own records (RDAP) only. It made no connection to the
+  servers, so it does not say whether they answer. On 28 November they did (above).
+- All twelve addresses the eight names resolved to are in Cloudflare's published ranges
+  (<https://www.cloudflare.com/ips-v4>, read on 29 November).
+- ICANN's [page on these status codes](https://www.icann.org/resources/pages/epp-status-codes-2014-06-16-en)
+  says "Client status codes are set by registrars". None of the four on `lede-openproject.org` is a
+  hold, and the name still resolves. The record does not show whether any of them was set as an
+  action on a report.
+
+### Reports sent by others (Reported)
+
+A community member set out the reports they sent, and the answers, in
+[a public reply to our Reddit post](https://www.reddit.com/r/GlInet/comments/1y7uwu8/comment/19tc17ofkszog/).
+We list them as given; we have not seen the reports or the answers.
+
+| Domain or address | Reported to, and when | Answer, as they give it |
+|---|---|---|
+| `adguardns.com` | Cloudflare, NameCheap, 22 Nov; AdGuard told of the look-alike name | none |
+| `adguardns.org` | Cloudflare, Name.com, PIR.org, 22 Nov; AdGuard told | PIR: report numbers given, status "triaged" on 23 Nov, nothing since; others none |
+| `adxinsight.com` | Cloudflare, Name.com, 22 Nov | none |
+| `lede-openproject.org` | Cloudflare, GoDaddy, PIR.org, 22 Nov; the Software Freedom Conservancy told (they describe it as the OpenWrt project's steward) | GoDaddy, 23 Nov: "Your claim has been reviewed and resolved. Appropriate action has been taken."; PIR: "triaged" 23 Nov; Cloudflare none |
+| `openwrt-project.org` | Cloudflare, NameCheap, PIR.org, 22 Nov; the Software Freedom Conservancy told | PIR: "triaged" 23 Nov; others none |
+| `adsanalypro.com` | Cloudflare, Name.com, 23 Nov | none ("No response from Cloudflare or NameCheap", as written; the report went to Name.com) |
+| `gl-inet.top` | NameSilo (registrar), NIC.top, 22 Nov | NameSilo, 22 Nov: it is "solely the registrar" and would not act; NIC.top, 26 Nov: it applied "serverHold" |
+| `66.245.219.252`, `65.20.71.131` | The Constant Company, Vultr, Choopa, 22 Nov | none |
+
+- What fits our own records: `gl-inet.top` had no hold on 24 November and had one on 28 November,
+  which fits NIC.top's answer of 26 November. Whatever GoDaddy did, `lede-openproject.org` still
+  has no hold, and its server name still resolves (our check above).
 
 ## Limits
 

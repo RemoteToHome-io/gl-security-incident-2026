@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-28 22:13 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-29 05:50 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -26,6 +26,12 @@ partner supporting our common customers.
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 29 November 2026: still up.** On 29 November all eight of the older backdoor's server
+> names still resolved, and none of the six domains had a hold at its registry. GoDaddy told another
+> reporter on 23 November that it had taken "appropriate action" on `lede-openproject.org`; that
+> domain still has no hold, and its server name still resolves. Details, and the reports that
+> reporter sent: [docs/takedown.md](docs/takedown.md#update-29-november-2026).
 
 > **New, 28 November 2026, evening: the older backdoor's servers are still up. Help report them.**
 >
