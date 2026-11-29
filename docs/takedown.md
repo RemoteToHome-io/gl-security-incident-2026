@@ -196,6 +196,10 @@ name, a connection to the listed ports, a TLS handshake, and plain HTTP `HEAD` a
 nothing sent in them. Nothing in the backdoor's own protocol was sent, and nothing was downloaded. Every
 command and answer is recorded.
 
+*Added 29 November 2026:* this describes the 28 November check only. On 29 November a separate lab
+test sent the backdoor's own protocol and downloaded its second stage
+([below](#still-serving-malware-on-29-november)).
+
 ## What we have sent
 
 | Date | To | What | Answer |
@@ -213,6 +217,14 @@ command and answer is recorded.
 a hold at its registry. GoDaddy told another reporter on 23 November that it had taken "appropriate
 action" on `lede-openproject.org`. That domain still has no hold at its registry, and its server
 name still resolves. `gl-inet.top` stays suspended.
+
+### Still serving malware on 29 November
+
+On 29 November, at 14:57 and 15:01 UTC, `cdn.adguardns.com` answered a check-in with a download
+instruction. At 15:01 it served the second-stage program, build A. We sent the check-in from a lab
+router on an isolated network
+([method](older-backdoor-loader.md#13-observed-live-29-november-2026)). If you report these
+servers, you can say so.
 
 ### Our check, 29 November 2026, finished 05:27 UTC
 

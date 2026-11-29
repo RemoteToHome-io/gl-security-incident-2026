@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-29 05:50 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-29 22:30 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -26,6 +26,34 @@ partner supporting our common customers.
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 29 November 2026: the older backdoor's server still hands out its second stage.**
+>
+> - **On 29 November `cdn.adguardns.com` answered a check-in with a download instruction and
+>   served the second-stage program.**
+>   - We sent the check-in from a lab router on an isolated, recorded network. It was a copy of
+>     one built by an infected router we cleaned, recovered from that router's saved memory.
+>   - The file decrypts to `ujaild` build A, byte for byte the program we copied from 42 infected
+>     routers. We did not run it.
+> - **The server looks at a router's details, not only its identifier.** The check-ins that
+>   carried our lab router's own serial number and MAC addresses got no task:
+>   - five that we read got an empty HTTP 400, four of them with an identifier the operator had
+>     assigned;
+>   - three more were not read, and the loader treated each reply as unusable.
+>
+>   The infected router's own check-in got a task from the same server. A test router that
+>   presents its own details gets only errors; ours did.
+> - **If you report these servers,** you can say `cdn.adguardns.com` was still serving malware on
+>   29 November.
+> - **An open question.** On the lab router, the running `monitord` was started from a file that
+>   was deleted and replaced while it ran.
+>   - The saved records of the infected routers we cleaned show the same on 49 of the 51 where we
+>     saw the loader running. We have not found what replaces the file.
+>   - A check that expects the running program's file to be exactly `/usr/bin/monitord` would miss
+>     these routers. The process-list check in [check a device](#check-a-device) is not affected.
+>
+> Method, every exchange, and what it does not show:
+> [the loader page, section 13](docs/older-backdoor-loader.md#13-observed-live-29-november-2026).
 
 > **New, 29 November 2026: still up.** On 29 November all eight of the older backdoor's server
 > names still resolved, and none of the six domains had a hold at its registry. GoDaddy told another
@@ -467,7 +495,10 @@ removal. We ran none of it. Full hashes and install dates are in the
    process-id file, and start it with the renamed interpreter. This is the loader. In the
    process list it shows as `/usr/bin/monitord /var/run/monitord.pid`.
 4. Two seconds later they delete `/var/run/monitord.pid`. The loader keeps running, but the
-   file it was started from is gone.
+   file it was started from is gone. *Added 29 November 2026:* the renamed interpreter's file
+   is replaced too, about two seconds after the loader starts, by something we have not
+   identified. See the open question on
+   [the loader page](docs/older-backdoor-loader.md#1-what-the-file-is-and-why-standard-tools-refuse-it).
 5. The loader fetches the second stage, writes it to `/tmp/ujaild`, starts it under the name
    `/usr/sbin/ujaild`, and the file in `/tmp` is deleted. On the router where we timed it the
    loader started 36 seconds after boot and the second stage about five minutes after boot.

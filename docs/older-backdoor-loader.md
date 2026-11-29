@@ -28,6 +28,10 @@ This page describes the loader exactly, so other researchers can find and confir
 comes from **static analysis** — reading the bytes of the samples and the memory of the running
 process. **Nothing was executed and nothing was fetched from any server.**
 
+*Added 29 November 2026:* this is still true of the analysis on this page. Separately, on 29
+November we ran the loader on a lab router and let it reach the servers; see
+[section 13](#13-observed-live-29-november-2026).
+
 Scope of our evidence: **49 loader samples** and **47 memory images** of the loader running, taken
 from routers we manage or own before the malware was removed. Affected models in this set were the
 GL-MT2500, GL-MT3000, GL-MT6000, GL-AX1800 and GL-AXT1800, on firmware versions ranging from 4.7.0
@@ -70,6 +74,37 @@ start-up script `/etc/init.d/urandom_seed`. They copy the Lua interpreter `/usr/
 process is the stock Lua interpreter, renamed `monitord`, executing the loader's bytecode from a file
 that no longer exists on disk. The names `ulogd`, `monitord` and `monitord.pid` are chosen to look
 like the router's real logging daemon (`ulogd`) and an ordinary monitoring daemon.
+
+*Added 29 November 2026, an open question.* On our lab router
+([section 13](#13-observed-live-29-november-2026)), on each of the three boots we checked:
+- the running loader's `/proc/<pid>/exe` read `/usr/bin/monitord (deleted)`;
+- a different file stood at `/usr/bin/monitord`.
+
+On the boot we timed, that file was written one to two seconds after the loader started. It
+had the interpreter's size, 12,299 bytes.
+
+We have not found what writes it. What we ruled out:
+- **The loader.** None of its decoded text contains the path `/usr/bin`.
+- **The file system on its own.** A copy of the interpreter made with the same command and
+  started once kept its own file.
+- **A second pass over all start-up scripts.** A marker script we added to start-up ran only
+  once in each boot. That test would not show a call to the changed `urandom_seed` script on
+  its own.
+
+The saved records of the infected routers we cleaned (22 and 26 November) show the same:
+- On 49 of the 51 where we saw the loader running, its `/proc/<pid>/exe` ended in `(deleted)`.
+- On 30 of those 49 the router's clock allows the comparison. There, the file at
+  `/usr/bin/monitord` was written 1.3 to 2.7 seconds after the loader started (median 2.0).
+  On the other 19, the file's time is earlier than the computed boot, so the two times were
+  not taken on the same clock (our inference).
+- On the 2 where the file was not deleted, the loader had been started while the router was
+  already running: 20 days after boot on one. On the other it was 27 days, at the clock rate
+  measured on every other router (that router's own rate is not recorded). On both, the file's
+  time matches the loader's start to within a second, on the second one at that same rate.
+
+So on a router that started the loader at boot, the file at `/usr/bin/monitord` is not the file
+the loader runs from. A check that expects the two to be the same will miss it. A check on the
+process list, like ours, will not.
 
 ---
 
@@ -458,6 +493,87 @@ This is static analysis only. We read the loader's bytecode and the memory of lo
 already run; we did not execute any sample and did not contact any server. The second stage is
 described separately. We could not determine what rewrites `/etc/config/wireguard_server` at
 install time; it is neither the loader nor anything we found in the second stage.
+
+*Added 29 November 2026:* this is true of the analysis above. The lab run of 29 November, in
+which the loader ran and reached the servers, is in section 13.
+
+## 13. Observed live, 29 November 2026
+
+**How it is known: Verified**, in a lab run. The records are kept; per-device values are
+withheld.
+
+**The set-up.**
+- A lab GL-MT3000 of ours, reinstalled on firmware 4.11.0 with no settings kept and no cloud
+  account.
+- It sat on a guest network whose only way out was a WireGuard tunnel to a lab server. That
+  server recorded all of the tunnel's traffic and answered its name lookups itself.
+- The lab server forwarded only connections to port 443 of Cloudflare's published addresses,
+  time sync to named time servers, and pings to four check addresses. It dropped and logged
+  everything else.
+- From 05:58 UTC an interceptor on that path read the HTTPS exchanges with the `cdn.` names.
+  The loader turns certificate checks off (section 6), so it accepts the interceptor.
+- At 05:02 UTC we installed the loader the way it is installed on infected routers: `/bin/ulogd`
+  and the changed start-up script `/etc/init.d/urandom_seed`, the same file (SHA-256
+  `3265f27f…`) as on all 49.
+  - At first `/bin/ulogd` was an original copy with its identifier replaced by a random one.
+  - From 07:45 UTC it was an original copy, unchanged, from one of the GL-MT3000 routers we
+    cleaned, with that router's identifier.
+
+  In the beacons we decoded, the loader sent the lab router's own serial number, MAC
+  addresses and DDNS name.
+
+**Every exchange whose reply we read** (UTC, 29 November):
+
+| Time | Server | What was sent | Reply |
+|---|---|---|---|
+| 05:59 | `cdn.adguardns.com` | the loader's beacon (we cut its wait short), random identifier, lab router's details | HTTP 400, no body |
+| 07:51, 09:51, 11:51, 13:51 | `cdn.adguardns.org` | the loader's beacon, the cleaned router's identifier, lab router's details | HTTP 400, no body, each time |
+| 14:57 | `cdn.adguardns.com` | sent once by hand from the lab router: the cleaned router's own first beacon, all 16 fields as that router built them, recovered from its memory (saved on 22 November) | **HTTP 200, a tasking reply:** `name` `ujaild`, the password given in section 9, `sleep` 259200, `quit` false, a download token |
+| 14:59 | `cdn.adguardns.com` | a download with that token, about two minutes after it was issued | HTTP 400, no body |
+| 15:01 | `cdn.adguardns.com` | the same beacon again, and a download started 0.53 seconds after the beacon was sent | HTTP 200, a tasking reply with a different token; the download: **HTTP 200, 2,875,232 bytes** |
+
+Every reply whose headers we read carried `Server: cloudflare`. We cannot tell whether a
+refusal came from Cloudflare or from the server behind it.
+
+Three more beacons carried the lab router's details: 05:54 to `.com` before the interceptor,
+14:08 to `.com`, and 19:09 to `.org`. We did not read their replies. After each one, as after
+every refused beacon, the loader went to `sleep 7200`. That is its path for a reply that is
+missing or not valid JSON (section 7); a tasking reply would have set the server's own sleep.
+
+**The file.**
+- It starts with `Salted__`, the mark of `openssl enc`. The server gave it
+  `last-modified: Tue, 09 Dec 2025 02:26:24 GMT`.
+- We decrypted it on a separate computer with the loader's own command (section 8) and the
+  published password. That gave a ZIP of 2,875,205 bytes with one file, `ujaild`, of 6,815,892
+  bytes, timestamped 8 December 2025 13:49:04 UTC.
+- Its SHA-256, `311b5767e7d63e7dbdc1476c36608b8d7ef729c8bbcc64ded63b9470396351d6`, is build A
+  on [the second-stage page](older-backdoor-second-stage.md#the-samples), byte for byte.
+- Nothing downloaded was run. The files are kept without permission to execute.
+
+**What this shows.**
+- On 29 November the server still sent a task in reply to an infected router's check-in, and
+  still served build A, unchanged.
+- **The reply depends on the router's details.**
+  - On `cdn.adguardns.com`, the beacon at 14:08 (the cleaned router's identifier, the lab
+    router's details) got no task. The beacons at 14:57 and 15:01 (the same identifier, the
+    cleaned router's own details) each got one.
+  - Against the refused beacon at 07:51 (to `.org`), the answered one differs only in `uptime`,
+    `sn`, `macs`, `mac`, `ddns` and `glversion`.
+  - Which of these fields the server checks, we have not isolated.
+- The beacon carries no date or clock time (section 6). A copy at least seven days old was
+  accepted.
+- Each tasking reply carried a different token, and neither token appears anywhere in our
+  records from the routers we cleaned.
+  - A token used about two minutes after it was issued was refused.
+  - One requested half a second after the beacon was sent worked.
+  - We have not shown whether age or something else decides. The loader itself downloads as
+    soon as the reply arrives (section 8).
+
+**What it does not show.**
+- How routers were first infected.
+- Where the operator's servers are (every reply came through Cloudflare).
+- Whether the operator noticed the run.
+- What the second stage is used for. We did not run it.
 
 ---
 

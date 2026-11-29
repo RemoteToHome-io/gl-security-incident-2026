@@ -8,6 +8,12 @@ All of this comes from static analysis only. No sample was ever run, and nothing
 any address in the malware. We examined the program files and the saved process memory from routers
 we manage or own, then removed the malware from them.
 
+*Added 29 November 2026:* this is still true of the analysis on this page. Separately, on 29
+November we ran the loader on a lab router of ours. From that router we sent a check-in by hand,
+received the download instruction, and fetched this program from the operator's server. The
+file is build A, byte for byte. We did not run it
+([the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026)).
+
 ## In short, for an owner
 
 The loader on an infected router fetches a second program, starts it under the name
@@ -45,6 +51,9 @@ GL-MT6000, GL-AXT1800 and GL-AX1800; firmware versions ranged from 4.7.0 to 4.11
 A forum user reported build A's size and hash in
 [post 22](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/22);
 our hashing confirms it and adds the second, smaller build B.
+
+*Added 29 November 2026:* the operator's server still served build A on 29 November
+([the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026)).
 
 ## What the two builds are
 
@@ -290,6 +299,9 @@ them with `yara` itself before relying on them.
 ## Limits
 
 - Static analysis only: nothing was executed, and nothing in the malware was contacted.
+  *Added 29 November 2026:* this is true of the analysis here. The download of 29 November is on
+  [the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026); the
+  program was not run.
 - The Go toolchain version, the meaning of the build stamps, the derivation of the two unique
   identifiers, and the command numbers used for each task are Not determined (no task was in
   memory on the routers we examined, so no command number was observed). *Corrected 25 November
