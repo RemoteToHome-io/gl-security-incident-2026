@@ -83,6 +83,14 @@ like the router's real logging daemon (`ulogd`) and an ordinary monitoring daemo
 On the boot we timed, that file was written one to two seconds after the loader started. It
 had the interpreter's size, 12,299 bytes.
 
+*Added later on 29 November:* it is the interpreter, byte for byte. On a later boot, while the
+loader ran from the deleted file, the file at `/usr/bin/monitord` had the same SHA-256 as the
+router's own `/usr/bin/lua5.1`, `dc824e186b783450961d98709b458c7be82f40f9a0cfdbef0693dbfc37b10b46`.
+That is also the value in GL.iNet's 4.11.0 image. So the `/usr/bin/monitord` hash given in the
+[technical breakdown](technical-breakdown.md#the-older-backdoor) is that of the file on disk.
+On 49 of the 51 routers we cleaned, that was not the file the loader ran from. We did not hash the deleted file
+the lab loader ran from before we removed it.
+
 We have not found what writes it. What we ruled out:
 - **The loader.** None of its decoded text contains the path `/usr/bin`.
 - **The file system on its own.** A copy of the interpreter made with the same command and
