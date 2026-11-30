@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 04:21 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-30 07:57 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -61,6 +61,12 @@ partner supporting our common customers.
 >   was deleted and replaced while it ran.
 >   - The saved records of the infected routers we cleaned show the same on 49 of the 51 where we
 >     saw the loader running. We have not found what replaces the file.
+>     *Added 30 November 2026:* how the file is first made is known: the start-up lines copy the
+>     router's own Lua interpreter to `/usr/bin/monitord`
+>     ([step by step](#the-older-backdoor-step-by-step)). The file that replaces it about two
+>     seconds after the loader starts is the same interpreter, `/usr/bin/lua5.1`, byte for byte
+>     (the same SHA-256, read on the lab router). What makes that second copy is not yet known.
+>     [Details](docs/older-backdoor-loader.md#1-what-the-file-is-and-why-standard-tools-refuse-it)
 >   - A check that expects the running program's file to be exactly `/usr/bin/monitord` would miss
 >     these routers. The process-list check in [check a device](#check-a-device) is not affected.
 >
