@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 00:43 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-30 04:21 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -26,6 +26,18 @@ partner supporting our common customers.
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 30 November 2026: GL.iNet says it "reported to CRA".**
+>
+> Asked in the COO's forum topic whether GL.iNet had reported the incidents to law enforcement and
+> to regulators, and kept the logs, the staff account that posted the COO's message replied on
+> 30 November at 00:53 UTC: "We definitely reported to CRA in time", and GL.iNet's forensic firm is
+> following up other legal actions. The post does not spell out "CRA" (an earlier reply by a user
+> names the EU Cyber Resilience Act so), does not say which body received the report or on what
+> date, and does not mention law enforcement or the logs. We have not checked it.
+> [The post](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/27) ·
+> [finding G-21](docs/findings.md) ·
+> [our record](docs/gl-statements.md#a-message-from-glinets-coo-27-november-2026)
 
 > **New, 29 November 2026: the older backdoor's server still hands out its second stage.**
 >
@@ -307,6 +319,9 @@ wording has moved. These are GL.iNet's statements, not our findings:
 > they are not CVE numbers. And on 27 November GL.iNet's COO posted a
 > [message](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365)
 > on the incident. All of it is in [docs/gl-statements.md](docs/gl-statements.md).
+>
+> *Update, 30 November 2026.* In that topic the same account wrote that GL.iNet "reported to CRA
+> in time"; it gives no recipient or date ([finding G-21](docs/findings.md)).
 
 - **The incident.** On 20 November 2026 GL.iNet identified unauthorized access to some routers
   and KVM devices connected to GoodCloud. The attack path was blocked the same day.

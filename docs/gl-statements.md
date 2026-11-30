@@ -317,6 +317,22 @@ What it says:
 On 28 November at 00:24 UTC the same account answered a user in that topic: "Definitely will get
 new guys in security team and enhance security."
 
+*Added 30 November 2026:* on 30 November at 00:53 UTC the same account answered a user who asked
+whether GL.iNet had reported the incidents to law enforcement and to regulators, and kept the logs:
+"We definitely reported to CRA in time", and GL.iNet's forensic firm is following up other legal
+actions ([73365/27](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/27)).
+The post does not expand "CRA"; an earlier reply to the same question, by a user (post 24), names
+the EU Cyber Resilience Act so. The post does not say which body received the report or on what
+date, and does not mention law enforcement or the logs. It is the only mention of reporting to an
+authority that we found in GL.iNet's staff posts in the forum topics this repository cites or in
+the current site notice (searched 30 November 2026). At 00:52 UTC, in another reply, the same
+account said a common code base (the post says "command code base") is difficult but GL.iNet will
+try its best; see [the staff posts](#glinet-staff-posts-in-the-forum).
+
+*Updated 30 November 2026:* the topic's title now reads "A Message from GL.iNet COO about the
+security incident". Our copy of 28 November 09:04 UTC has the old spelling and our copy of 17:49
+UTC the new one; the old address forwards to the new.
+
 Points we note:
 
 - The message gives no date for the report and does not state the number of devices, the time
@@ -520,6 +536,12 @@ GL.iNet staff, and is not listed here.
 | 2026-11-27 23:49:34 | alzhao | Opens a new topic with a message signed by Alfie Zhao, co-founder and COO: takes responsibility for the communication; outside legal and forensic team; security audit; a report to follow. See [its entry](#a-message-from-glinets-coo-27-november-2026). Edited 23:52 UTC, and on 28 November at 02:09 UTC to repair two links; again at 09:05 and by 17:31 UTC, changing the list of people thanked. | [73365/1](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365) |
 | 2026-11-28 00:24:14 | alzhao | To a user who said even a large team struggles to keep such software safe: "Definitely will get new guys in security team and enhance security." | [73365/3](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/3) |
 | 2026-11-28 04:15:19 | bruce | To a user who reported that the links in the COO's message did not work: "Thank you for the reminder. Corrected it." | [73365/8](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/8) |
+| 2026-11-30 00:51:17 | alzhao | To a user who said GL.iNet's approach to security must change and that a common firmware base, ideally on the latest OpenWrt, would be better: thanks the user, who "summaries the most expensive lesson we learned" (its spelling). | [73365/25](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/25) |
+| 2026-11-30 00:52:09 | alzhao | To a user who said they had asked for consistent firmware maintenance since 2020: "I will take your words seriously"; a common code base (the post says "command code base") is difficult, "but we will try our best to solve this". | [73365/26](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/26) |
+| 2026-11-30 00:53:47 | alzhao | To a user who asked whether GL.iNet reported the incidents to law enforcement and regulators and kept the logs: "We definitely reported to CRA in time"; GL.iNet's forensic firm is following up "other leagal actions" (its spelling). The post does not expand "CRA" (an earlier reply to the same question, by a user, names the EU Cyber Resilience Act so), name who received the report, or mention law enforcement or the logs. See [the COO's message](#a-message-from-glinets-coo-27-november-2026). | [73365/27](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/27) |
+| 2026-11-30 01:41:09 | charles2 | To a user who asked whether routers talk to GoodCloud for DPI even when not bound, and so could have been infected: DPI on the Brume 3 "now works independently of GoodCloud remote management"; DPI and its signature updates work without linking the router to a GoodCloud account; using DPI features alone "did not expose your router to the vulnerability" of this incident. | [73090/12](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/12) |
+| 2026-11-30 01:55:58 | charles2 | To a user asking about a router with DPI on and no GoodCloud binding: DPI "has been decoupled from GoodCloud"; a router that only had DPI on and was not linked "should not have been affected" (edited 01:56:15). | [73090/13](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/13) |
+| 2026-11-30 02:37:18 | charles2 | DPI database updates follow the upstream provider's releases: they may come about once a week, with no fixed schedule. | [73090/15](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/15) |
 
 ### Changes
 
@@ -561,6 +583,14 @@ Where a later staff post changes or contradicts an earlier one:
   and that they use "a different connection method from GoodCloud"
   ([73056/237](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/237)).
   We have not tested which is right.
+  *Added 30 November 2026:* charles2 now writes that DPI "has been decoupled from GoodCloud", that on
+  the Brume 3 it "now works independently" of GoodCloud remote management, and that a router that
+  only had DPI on and was not linked to a GoodCloud account "should not have been affected"
+  ([73090/12](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/12),
+  [73090/13](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/13)).
+  Neither post repeats the 23 November wording that a router "needs to connect to GoodCloud", and
+  neither says what connection the DPI licence and signature updates use. We still have not tested
+  it.
 
 *This list was taken from the forum on 23 November 2026 and will be extended.* *Extended on
 28 November 2026 with every staff post in the forum topics this repository cites from 23 November
@@ -568,7 +598,9 @@ Where a later staff post changes or contradicts an earlier one:
 Some earlier staff posts in those topics are not listed yet, and staff posts in other topics are
 not covered. The rows added on 28 November give each post's creation time, with a later edit
 noted; some earlier rows give the time of the post's last edit instead (for example 73070/55,
-created 21 November 18:47 UTC and edited 22 November 00:24 UTC).*
+created 21 November 18:47 UTC and edited 22 November 00:24 UTC).* *Extended on 30 November 2026
+with every staff post in the same topics from our copy of 28 November 04:32 UTC to our copy of
+30 November 03:01 UTC: six posts, all made on 30 November, listed by creation time.*
 
 ## What the notice has not said in any version we hold
 
