@@ -268,9 +268,28 @@ We list them as given; we have not seen the reports or the answers.
   which fits NIC.top's answer of 26 November. Whatever GoDaddy did, `lede-openproject.org` still
   has no hold, and its server name still resolves (our check above).
 
+## Update, 30 November 2026
+
+### Still serving malware on 30 November, on both groups of names
+
+On 30 November a lab router of ours, carrying the identity of an infected router we cleaned, ran the
+older backdoor and was given the second stage again and again
+([method and every exchange](older-backdoor-loader.md#14-observed-live-30-november-2026)):
+
+- All five loader names answered a beacon with a download instruction: `cdn.adguardns.com`,
+  `cdn.adguardns.org`, `cdn.lede-openproject.org`, `cdn.adxinsight.com` and `cdn.openwrt-project.org`.
+- `cdn.adguardns.com` served four second-stage programs, one per CPU type; the three older names
+  served an older one.
+- Both check-in back ends we called answered: `up.adguardns.com` and `up.adsanalypro.com`.
+- Cloudflare had renewed the two `adguardns` certificates on 27 and 28 November.
+
+If you report these servers, you can say all of this.
+[What the servers are](attacker-infrastructure.md#what-the-servers-are-seen-through-their-own-protocol-30-november-2026).
+
 ## Limits
 
 - One check, from one place, at one time. A server can come back, move, or answer others differently.
 - We did not send the backdoor's own requests, so we do not know what its servers would hand a router
-  today.
+  today. *Added 30 November 2026:* this is about the check of 28 November; on 29 and 30 November
+  we did, from a lab router (the updates above).
 - The registrars' and Cloudflare's processes are theirs; we do not know how they weigh a report.

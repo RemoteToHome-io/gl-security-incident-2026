@@ -350,6 +350,48 @@ subscribed beyond its own topics would show how the list was collected.
 
 ---
 
+## Inference 6. Behind Cloudflare, the older backdoor's server is nginx in front of a Go program
+
+*Added 30 November 2026.* The observations are on
+[the attacker-infrastructure page](attacker-infrastructure.md#what-the-servers-are-seen-through-their-own-protocol-30-november-2026)
+and in finding A-12.
+
+**In one sentence:** nginx passes three exact paths to a program written in Go, most likely with
+the Gin web framework, which serves the second-stage files with Go's own file server.
+
+### The facts it rests on
+
+- Any other path, including the parent folders of the three, gets nginx's own error page with
+  its version.
+- On the three paths a wrong method gets HTTP 404 with the 18-byte body `404 page not found` and
+  the type `text/plain`. Gin's default answer is that text, 18 bytes, sent as `text/plain`
+  (gin-gonic/gin, `gin.go`). Go's own `http.NotFound` differs: it adds a line break (19 bytes)
+  and sends `text/plain; charset=utf-8` with `X-Content-Type-Options: nosniff`
+  (golang/go, `net/http/server.go`).
+- The task reply is sent as `text/plain; charset=utf-8`, the type of Gin's text reply.
+- The download answers `If-Modified-Since` with 304 for any date at or after the file's, also a
+  year later. nginx's default, `if_modified_since exact`, answers 304 only for the exact date
+  (nginx documentation, read 30 November 2026).
+- The second stage itself is a Go program ([second-stage page](older-backdoor-second-stage.md)).
+
+### What this makes more likely
+
+That the operator wrote both the server and the second stage in Go, and runs a small, purpose-built
+program rather than a general web application: it answers three paths and refuses everything else
+with a bare 400.
+
+### What fits the opposite
+
+Another Go framework, or a hand-written handler, could send the same text and type. nginx set to
+`if_modified_since before`, or another file server, would also answer `If-Modified-Since` loosely.
+
+### What would settle it
+
+The program itself, or the server's own records, from the hosting provider or Cloudflare. The
+order and case of the reply headers before Cloudflare rewrites them would also narrow it.
+
+---
+
 ## How this page is kept
 
 An inference is removed or rewritten when a fact settles it, with a dated note saying which fact.

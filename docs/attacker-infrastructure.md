@@ -179,3 +179,63 @@ looked up by us in the registries' own records on 24 November 2026 (times UTC):
     the moment of issue.
 - We read registration and certificate records only. We did not look the names up in DNS and did
   not contact any of the servers.
+
+### What the servers are, seen through their own protocol (30 November 2026)
+
+*Added 30 November 2026.* From the lab run on the [loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026):
+the backdoor's own requests, and requests of ours from a lab router carrying a cleaned router's
+identity: to the same three paths, their parent folders `/v1/gl/` and `/v1/`, and `/v1/gl` and
+`/v1/gl/access/` (with and without a final slash). Nothing else. `/` was read in our check of
+28 November.
+
+**Two groups of names.** Group 1: `adguardns.com` and `adguardns.org`. Group 2:
+`lede-openproject.org`, `adxinsight.com`, `openwrt-project.org` and `adsanalypro.com`. The loader
+and the second stage's names are in the table above. On 30 November every loader name answered a
+beacon with a task, and both check-in back ends we called answered.
+
+**Cloudflare in front.** Every reply carried Cloudflare's headers, and the certificate was
+Cloudflare's. The handshake that answered the second stage's check-ins was TLS 1.3 with
+`TLS_AES_128_GCM_SHA256`, server fingerprint (JA3S) `eb1d94daa7e0344597e756a1fb6e7054`, the same
+three times; the loader's connections were answered with other values. Cloudflare renewed the two `adguardns` certificates on 27 and
+28 November 2026. The server behind Cloudflare, its address and its own certificate are not
+visible from outside.
+
+**What answers behind Cloudflare.**
+
+| What we saw | Where |
+|---|---|
+| On group 1, `/v1/`, `/v1/gl/`, `/v1/gl` and `/v1/gl/access/` (30 November) and `/` (28 November) return nginx's own error page with its version, nginx/1.29.0. On group 2 only `/` was read, on 28 November: nginx/1.31.1 | nginx passes on exactly three paths: `/v1/gl/access`, `/v1/gl/download` and `/v1/gl/instance` |
+| On those three paths a wrong method gets HTTP 404 with the 18-byte text `404 page not found` as `text/plain` | the program behind nginx |
+| Every refusal by that program is a bare HTTP 400 with no text: a bad beacon, an unknown identifier, a bad or used token, an empty or broken check-in | the program behind nginx |
+| The download answers a `Range` request with 206, and `If-Modified-Since` with 304, also for a date a year later than the file | the download |
+| A beacon of 1,100,000 bytes got 400 from the program, not 413 from nginx | nginx's default 1 MB limit has been raised |
+| Replies carry only Cloudflare's headers and `Content-Type`, `Content-Length`, and for the file `Accept-Ranges` and `last-modified`; no cookie, no header that names the program | all three paths |
+
+What this suggests about the program is on the [inferences page](inferences.md), inference 6.
+
+**Where the server is: not found.** Cloudflare reports its own time to fetch each reply from the
+server behind it. It stayed near 300 ms (262 to 357 ms) over every check-in we sent, in bursts
+and after pauses. That mixes distance with the server's own work, so it does not place the
+server. The Cloudflare sites that answered us were the ones near our lab server, which says
+nothing about the operator's.
+
+**The two groups behave as two records.** Group 2's loader names serve an older `ujaild` file
+(2,871,712 bytes, last modified 7 November 2025; group 1's is from 9 December 2025). Group 2's
+check-in back end, `up.adsanalypro.com`, gave the same identity a different instance number and a
+24-hour wait where group 1 gives 12 hours. Whether that is a second server or one server keeping
+two groups apart is not shown.
+
+**Certificates, read again on 30 November 2026** (certificate-transparency records):
+- Three group-2 domains also have certificates from 18 August 2025, the day before those listed
+  above: `lede-openproject.org` at 13:25, `adxinsight.com` at 13:40 and `openwrt-project.org` at
+  15:04 UTC. The last is eleven minutes before that name's registration time; an authority may
+  set a validity start before the moment of issue.
+- `lede-openproject.org` also has a certificate from GoDaddy dated 4 July 2025 07:54 UTC, about
+  half an hour after it was registered there. The certificates of 5 July above, for
+  `adxinsight.com` and `adsanalypro.com`, are from DigiCert, and `adsanalypro.com` has another
+  from 7 July. Whose they were, the records do not say.
+- The group-1 domains got their first certificates under the present registrations on 8 December
+  2025 at 07:30 and 07:36 UTC, six minutes apart. The second-stage files they serve were last written on 9 December 2025 at
+  02:26:24 GMT.
+- Every certificate names only the domain and its wildcard (once also `www.adsanalypro.com`): no
+  other host name shows in the records.

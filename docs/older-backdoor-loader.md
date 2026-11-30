@@ -99,6 +99,9 @@ We have not found what writes it. What we ruled out:
   once in each boot. That test would not show a call to the changed `urandom_seed` script on
   its own.
 
+*Answered 30 November 2026:* the writer is the second of two calls of the changed script at
+every boot, made by the service manager; see section 14.
+
 The saved records of the infected routers we cleaned (22 and 26 November) show the same:
 - On 49 of the 51 where we saw the loader running, its `/proc/<pid>/exe` ended in `(deleted)`.
 - On 30 of those 49 the router's clock allows the comparison. There, the file at
@@ -569,21 +572,194 @@ missing or not valid JSON (section 7); a tasking reply would have set the server
     cleaned router's own details) each got one.
   - Against the refused beacon at 07:51 (to `.org`), the answered one differs only in `uptime`,
     `sn`, `macs`, `mac`, `ddns` and `glversion`.
-  - Which of these fields the server checks, we have not isolated.
+  - Which of these fields the server checks, we have not isolated. *Added 30 November 2026:*
+    isolated in section 14.
 - The beacon carries no date or clock time (section 6). A copy at least seven days old was
   accepted.
 - Each tasking reply carried a different token, and neither token appears anywhere in our
   records from the routers we cleaned.
   - A token used about two minutes after it was issued was refused.
   - One requested half a second after the beacon was sent worked.
-  - We have not shown whether age or something else decides. The loader itself downloads as
+  - We have not shown whether age or something else decides. *Added 30 November 2026:* age;
+    see section 14. The loader itself downloads as
     soon as the reply arrives (section 8).
 
 **What it does not show.**
 - How routers were first infected.
 - Where the operator's servers are (every reply came through Cloudflare).
 - Whether the operator noticed the run.
-- What the second stage is used for. We did not run it.
+- What the second stage is used for. We did not run it. *Added 30 November 2026:* on 30 November
+  we did; see section 14.
+
+## 14. Observed live, 30 November 2026
+
+**How it is known: Verified**, in a lab run on one lab router. The records are kept; per-device
+values (identifier, serial number, MAC addresses, DDNS name, the server's instance number,
+download tokens) are withheld.
+
+**The set-up.** As in section 13, with these differences:
+- The lab GL-MT3000 was reinstalled on firmware 4.7.4, with no settings kept.
+- We wrote the full identity of the cleaned GL-MT3000 into it: the loader's identifier, serial
+  number, MAC addresses, DDNS name and host name.
+- With that identity the loader ran unchanged. It got a task, fetched the second stage and
+  started it, by itself, on every boot. We read what both stages sent and received through the
+  interceptor and from their memory.
+- We also sent requests of our own from the lab router under that identity: to the three paths
+  the software itself uses and, to see what answers there, to their parent folders `/v1/gl/` and
+  `/v1/`, to `/v1/gl` without its final slash and to `/v1/gl/access/` with one. Nothing else.
+
+### The server hands out four second stages, one per CPU type
+
+The loader reports the CPU type (`uname -m`) as `arch` and the byte order as `endian`
+(section 6). The server picks the file by that pair:
+
+| `arch` and `endian` in the beacon | `name` in the task | Download as served (encrypted) | SHA-256 of the download as served |
+|---|---|---|---|
+| `aarch64`, `little` | `ujaild` | 2,875,232 bytes | `16ccc15c327c44a5215cd8f2257c07e33b21f236311f63d78477bcd23ebda0cb` |
+| `mips`, `little` | `dropbeard` | 2,936,256 bytes | `53c7e70e133ba48c4a5f6785fa45b1484f3664c0c2981524fdbbc462bc2a2d4b` |
+| `mips`, `big` | `nftd` | 3,006,976 bytes | `8e7ca4e011afa8b6fdec36dc8898a9ee8423c80a5f51254c270a61ea5046877f` |
+| `armv7l`, `little` | `mwan3rtmond` | 3,041,776 bytes | `e44abe9706d7500b964d1ce7b912e8419459ee75e55b5fbfb4b37df964397da6` |
+
+- All four files start with `Salted__`, the mark of `openssl enc` (section 8), and carry
+  `last-modified: Tue, 09 Dec 2025 02:26:24 GMT` (served by `cdn.adguardns.com`).
+- Refused with HTTP 400: `arch` `mipsel`, `arm`, `arm32`, `armv5tel`, `armv6l`, `armv8l`,
+  `x86_64` and a made-up value, and `aarch64` with `big`. Of every value we tried, the server
+  answered only `aarch64`, `armv7l` and `mips`. Other values, such as `arm64` or `mips64`, were
+  not tried.
+- **The hashes are of the encrypted files as the server sends them,** not of the programs that
+  land on a router. We hashed the three new files and deleted them; we did not keep, decrypt or
+  run them. Search for them by name, not by these hashes.
+- The `aarch64` file is the one our lab router runs (build A, section 13). Which GL.iNet models
+  report `mips` or `armv7l` we have not tested. All 49 routers we cleaned ran `ujaild`, and
+  our records of them contain none of the other three names.
+
+### Where to look on a router
+
+The loader uses the reply's `name` for every path (section 8): it saves `/tmp/<name>`, decrypts
+it to `/tmp/<name>.zip`, unpacks it, links `/usr/sbin/<name>` to `/tmp/<name>`, ends any
+running `/usr/sbin/<name>` with `kill -9`, starts `/usr/sbin/<name>` and deletes both files
+about a second later. On the lab router:
+
+| What | Seen on the lab router |
+|---|---|
+| Second stage | command line `/usr/sbin/ujaild`, parent 1, program file `/tmp/ujaild (deleted)` |
+| Loader | command line `/usr/bin/monitord /var/run/monitord.pid`, parent 1, one child `sleep 259200` |
+| The loader's program file | `/usr/bin/monitord (deleted)` after a normal boot; why, below |
+
+On a router that reports another CPU type, the same code would give `/usr/sbin/dropbeard`,
+`/usr/sbin/nftd` or `/usr/sbin/mwan3rtmond`, each running from a deleted file in `/tmp`. We
+have not seen these on a router. Match the names exactly: `/usr/sbin/dropbear`, without the
+final `d`, is the router's own SSH server and runs on every one of the 202 routers in our second
+sweep.
+
+### Any call of the start-up script runs the backdoor
+
+The five added lines sit at the top of `/etc/init.d/urandom_seed`, before the script's own
+functions. The shell runs them whenever the script is read, whatever it was asked to do.
+
+| What we did | What happened |
+|---|---|
+| A normal boot, with two lines of our own added around the five to record each run | The five lines ran **twice**. First when the service manager, procd, ran `S99urandom_seed boot` (36.5 s after boot). Then when procd ran `/etc/init.d/urandom_seed running` (38.6 s), as it does for every service it has just registered (`service_update()` in procd 2021-03-08-2cfc26f8, the version on the router; in procd since 2013). |
+| One call of `/etc/init.d/urandom_seed enabled` by hand, loader running | The five lines ran: `/usr/bin/monitord` was written again. The running loader stayed. |
+| The loader and its `sleep` stopped, then one call of `/etc/init.d/urandom_seed enabled` (UTC, 30 November) | 17:45:55: a new loader's beacon to `cdn.adguardns.com`, answered with a task. 17:46:06: the second stage downloaded. 17:46:09: its first check-in. 17:46:25: a new second stage running, the old one gone. |
+
+- **Why the loader's file reads as deleted.** The second run copies the interpreter onto
+  `/usr/bin/monitord` again. The router's BusyBox `cp` removes an existing file and creates a new
+  one, which we showed on the router with two scratch files. So the running loader is left on
+  the old, deleted file, and the file on disk is two seconds newer. This answers the open
+  question in section 1. The time on `/usr/bin/monitord` is the time of the latest call of the
+  script, not of the infection.
+- **The order for a clean-up:**
+  1. Take the five lines out of `/etc/init.d/urandom_seed`, by copying the original back from
+     `/rom` or editing the file. Never by calling it.
+  2. Only then stop the loader, its `sleep` and the second stage, under any of the four names.
+  3. Delete `/bin/ulogd` and `/usr/bin/monitord`, and the two added lines in
+     `/lib/upgrade/keep.d/netifd`.
+
+  Stopping the processes first is not enough. The next reboot, and anything that asks the
+  script a question, starts the loader again. We tested the actions `running` and `enabled`;
+  we did not call `stop`, `disable` or `status`, and we have not tested whether the web
+  interface or other firmware tools call the script.
+- The beacon left in the same second as the call: the router had been up for about an hour, so
+  the loader skipped the 300-second wait it makes when the router has been up for less than
+  600 seconds (section 7).
+- GL.iNet's clean-up of 24 November (finding R-40) copies the start-up script back from `/rom`
+  before it stops processes, which fits this order. It stops processes named `monitord` and
+  `ujaild` and deletes `/usr/sbin/ujaild` and `/tmp/ujaild`; it names none of the other three.
+
+### What the server checks
+
+- **A beacon gets a task only if four things match what the server holds:** the identifier,
+  the router's own MAC address (`mac`), the model, and an `arch`/`endian` pair for which it has
+  a file. We changed one field at a time over 18 beacons, and changing any of these four got
+  HTTP 400. Changing the serial number, the DDNS name, the list of interface MAC addresses, the
+  firmware version, the uptime, or the fields `firmware`, `version`, `ptsnum`, `ppid` and `errno`
+  made no difference. This settles what section 13 left open. **So a beacon works only with the
+  infected router's own identifier, MAC address and model together.** Whether the server keeps a
+  list of them, or derives one from the others with a key of its own, is not shown.
+- The task reply always has six keys, in the order `url, name, key, args, sleep, quit`: `sleep`
+  259200, `quit` false, `args` empty.
+- The same beacon sent ten times in seven minutes got ten tasks. A beacon with `counter` 2 or 3
+  got HTTP 200 with an empty task.
+- **Download tokens** are 16 letters and digits, new in every task, good for one download, and
+  refused between 20 and 34 seconds after they are issued. A used, old, changed, missing or
+  empty token gets HTTP 400. This settles what section 13 left open about the token refused
+  after two minutes.
+- The server keeps one file per CPU type: every complete download of the `aarch64` file on 29 and
+  30 November had the same SHA-256.
+- The three older loader names (`cdn.lede-openproject.org`, `cdn.adxinsight.com`,
+  `cdn.openwrt-project.org`) accepted the same identifier and gave a task named `ujaild`, but
+  serve a different file: 2,871,712 bytes, `last-modified: Fri, 07 Nov 2025 04:26:59 GMT`, the
+  same from all three. Its size and date differ from build A; whether it is build B (the
+  [second-stage page](older-backdoor-second-stage.md#the-samples)) we have not checked, and we
+  did not keep it.
+
+### The second stage ran
+
+- Its first check-in goes to `POST https://up.<domain>/v1/gl/instance` over HTTP/1.1. The client
+  offers no ALPN and sends `User-Agent: Go-http-client/1.1`. The body is 276 bytes. The answer,
+  48 bytes, holds an instance number and `Sleep` 43200 (12 hours).
+- The same identity got the same instance number every time, over ten runs of the whole chain.
+  A later check-in gets `Sleep` 43200 alone. In two days the server sent no task, no address, no
+  file and no order to stop.
+- **Neither stage checks the server's certificate.** The loader calls `curl -k` (section 6). The
+  second stage accepted the interceptor's certificate, from an authority the lab router was never
+  given.
+- **The check-in is not protected by real encryption.** Its body is JSON combined with one fixed
+  sequence of bytes, the same for request and reply, in two processes across a reboot and on
+  both groups of servers. The server accepted a message we wrote with that sequence alone, so
+  there is no key per message, no counter and no signature. Anyone on the network path can read a
+  second stage's check-ins and the server's answers.
+  - **How to recover the sequence:** take one check-in as the second stage holds it in memory
+    (the JSON) and the same check-in as it went over the wire inside TLS, and combine them with
+    XOR. The second stage does not check certificates, so a TLS interceptor on your own network
+    can read the wire form. We recovered 276 bytes, the length of a first check-in; the cipher
+    behind them is not identified.
+  - **To compare yours with ours**, the SHA-256 of the sequence's first bytes: first 15 bytes
+    (the length of an idle answer)
+    `25c9ff2c5070023de62627e60c0069df715e9ffb1a753a8b67bb27f3736931bb`; first 48 bytes (a first
+    answer) `34f92138dd265a6b1df77617bcf8cfeb3e2c2ffca05b326f6e738d2e93416619`; all 276 bytes
+    `39da033f88a3033c0de3aea5f53f41d18ee5a672232518cd0352d78ce919057e`.
+  - We do not print the bytes themselves, or the wire form of any check-in or answer, while our
+    lab run continues.
+- The check-in back end behind the older names (`up.adsanalypro.com`) answered the same first
+  check-in with a different instance number and `Sleep` 86400.
+
+### What we sent, and what it changed
+
+From the lab router, under the cleaned router's identity, on 30 November: 38 requests testing
+beacons, downloads and methods; 18 beacons each with one field changed; 17 beacons testing CPU
+types and counter values; 3 more beacons; 15 replays of the genuine first check-in; one first check-in to the older
+back end; and one check-in message of our own. Where a token came back, the download was hashed
+and deleted. As a result that identity is now also registered on the older back end. The software
+itself ran the whole chain ten times.
+
+### What it does not show
+- Whether the other three programs run on GL.iNet routers, and on which models.
+- What the three new programs contain.
+- Where the operator's servers are; every reply came through Cloudflare.
+- What the second stage is for: in two days it received only "wait".
+- Whether the operator noticed the run.
 
 ---
 

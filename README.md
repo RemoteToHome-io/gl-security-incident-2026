@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 18:19 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-30 18:40 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -26,6 +26,51 @@ partner supporting our common customers.
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 30 November 2026: the older backdoor's second stage comes under four names, not one,
+> and any call of its start-up script starts it again.**
+>
+> We let the older backdoor run on a lab router of ours that carried the full identity of an
+> infected router we had cleaned, and recorded what its servers sent.
+>
+> - **The server picks the second stage by CPU type.** It reads the CPU type (`uname -m`) and the
+>   byte order that the loader reports, and hands out a different program for each:
+>
+>   | CPU type and byte order the loader reports | Name of the second stage |
+>   |---|---|
+>   | `aarch64`, little-endian | `ujaild` |
+>   | `mips`, little-endian | `dropbeard` |
+>   | `mips`, big-endian | `nftd` |
+>   | `armv7l`, little-endian | `mwan3rtmond` |
+>
+>   We found the three new names by sending the server the loader's own beacon, unchanged except
+>   for the CPU type and byte order. Our pages, GL.iNet's clean-up of 24 November and the copy of
+>   the community script we last
+>   read (2.61) name only `ujaild`. Checks for the loader and the changed start-up script still find
+>   the infection; it is the second-stage process that would be missed. **A check or clean-up must
+>   look for all four:** a process
+>   `/usr/sbin/<name>` running from a deleted file `/tmp/<name>`. We have run and seen only
+>   `ujaild`. The other three names come from the server's replies; we have not run them, and we
+>   have not tested which GL.iNet models report which CPU type.
+> - **Any call of the changed start-up script runs the backdoor again.** With the loader stopped,
+>   one call of `/etc/init.d/urandom_seed enabled` started a new loader. It contacted its server in
+>   the same second, and 30 seconds later a new second stage was running. The router's service
+>   manager calls the script a second time at every boot, which answers the open question of
+>   29 November below. **To clean by hand, first copy `/etc/init.d/urandom_seed` back from
+>   `/rom` without calling it, and only then stop the processes.**
+> - **The server was still handing out the second stage on 30 November,** and it checks each
+>   beacon against the infected router's own details: its identifier, its MAC address, its model and
+>   its CPU type, which have to belong together.
+> - **What the servers are:** Cloudflare in front, nginx behind it passing three exact paths to
+>   one small program, and no sign of where that server is
+>   ([attacker infrastructure](docs/attacker-infrastructure.md#what-the-servers-are-seen-through-their-own-protocol-30-november-2026)).
+>   The second stage's check-in has its own TLS fingerprint, uses no real encryption, and the
+>   server takes a message written by someone else
+>   ([second-stage page](docs/older-backdoor-second-stage.md#detection)).
+>
+> What we sent, every answer, and what it does not show:
+> [the loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026) ·
+> findings R-53 to R-57 in [all findings](docs/findings.md)
 
 > **New, 30 November 2026: the older backdoor's write to the VPN server settings changed nothing,
 > on three routers we could check.**
@@ -60,7 +105,8 @@ partner supporting our common customers.
 >   - We sent the check-in from a lab router on an isolated, recorded network. It was a copy of
 >     one built by an infected router we cleaned, recovered from that router's saved memory.
 >   - The file decrypts to `ujaild` build A, byte for byte the program we copied from 42 infected
->     routers. We did not run it.
+>     routers. We did not run it. *Added 30 November 2026:* on 30 November we did, on a lab
+>     router; see the block above.
 > - **The server looks at a router's details, not only its identifier.** The check-ins that
 >   carried our lab router's own serial number and MAC addresses got no task:
 >   - five that we read got an empty HTTP 400, four of them with an identifier the operator had
@@ -80,6 +126,9 @@ partner supporting our common customers.
 >     ([step by step](#the-older-backdoor-step-by-step)). The file that replaces it about two
 >     seconds after the loader starts is the same interpreter, `/usr/bin/lua5.1`, byte for byte
 >     (the same SHA-256, read on the lab router). What makes that second copy is not yet known.
+>     *Answered 30 November 2026:* the router's service manager calls the start-up script a second
+>     time at every boot, and the added lines copy the interpreter again
+>     ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)).
 >     [Details](docs/older-backdoor-loader.md#1-what-the-file-is-and-why-standard-tools-refuse-it)
 >   - A check that expects the running program's file to be exactly `/usr/bin/monitord` would miss
 >     these routers. The process-list check in [check a device](#check-a-device) is not affected.
@@ -537,7 +586,9 @@ removal. We ran none of it. Full hashes and install dates are in the
 5. The loader fetches the second stage, writes it to `/tmp/ujaild`, starts it under the name
    `/usr/sbin/ujaild`, and the file in `/tmp` is deleted. On the router where we timed it the
    loader started 36 seconds after boot and the second stage about five minutes after boot.
-   The next part describes how.
+   The next part describes how. *Added 30 November 2026:* `ujaild` is the name the server gives
+   a router that reports `aarch64`; for other CPU types it gives `dropbeard`, `nftd` or
+   `mwan3rtmond`, with the same paths ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)).
 
 **What the loader does.** Verified by us on 23 November 2026 by decoding all 49 of our copies
 and reading the memory of 47 running loaders; nothing was run. Forum users decoded it first, in
@@ -608,7 +659,9 @@ of 47 running copies; full page:
 
 - `ujaild` is one self-contained program for 64-bit ARM, 6.8 MB, written in Go and hidden with
   the `garble` tool. Its file is deleted once it runs, so the only copy is the one in memory; we
-  took ours from the running process on each router.
+  took ours from the running process on each router. *Added 30 November 2026:* the server also
+  holds three other second-stage programs, `dropbeard`, `nftd` and `mwan3rtmond`, for other CPU
+  types; we have not run or read them ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)).
 - Two builds over the 49 routers: SHA-256
   `311b5767e7d63e7dbdc1476c36608b8d7ef729c8bbcc64ded63b9470396351d6` on 42 and
   `53736d5db721a358bec5b9ddf6056df73b36fc5330300342c42f866a05191432` on 7, the same seven that
@@ -655,7 +708,10 @@ resolver keeps a query log, search it for these names.
 - By hand, as we did on the 49 after saving the evidence: end the `monitord` and `ujaild`
   processes, put `/etc/init.d/urandom_seed` and `/lib/upgrade/keep.d/netifd` back from the
   copies under `/rom`, delete `/bin/ulogd` and `/usr/bin/monitord`. That stops it. It is not a
-  recovery: whoever ran it had root on the router for months.
+  recovery: whoever ran it had root on the router for months. *Updated 30 November 2026:* put
+  the start-up script back **first**, by copying, without calling it; any call of the changed
+  script starts the backdoor again. Then stop the processes, including a second stage named
+  `dropbeard`, `nftd` or `mwan3rtmond` ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)).
 - The recovery is the reinstall in [If you find something](#if-you-find-something).
 
 **The VPN server settings file.** On 27 of our 30 routers with a dated install,
@@ -740,7 +796,7 @@ command is ours and covers three signs at once; GL.iNet's own command for its in
 
 | Sign | Command | A hit looks like |
 |---|---|---|
-| Remote shell, older backdoor processes, GL.iNet's indicator | `ps w \| grep -E 'crond -i\|mkfifo\|nc [0-9]\|sh -i\|monitord\|ujaild' \| grep -v grep` | `nc` with an address, `/bin/sh -i` or `mkfifo`: the remote shell. `monitord` or `ujaild`: the older backdoor. `crond -i /tmp/.log`: GL.iNet's indicator |
+| Remote shell, older backdoor processes, GL.iNet's indicator | `ps w \| grep -E 'crond -i\|mkfifo\|nc [0-9]\|sh -i\|monitord\|ujaild\|dropbeard\|nftd\|mwan3rtmond' \| grep -v grep` | `nc` with an address, `/bin/sh -i` or `mkfifo`: the remote shell. `monitord`, `ujaild`, `dropbeard`, `nftd` or `mwan3rtmond`: the older backdoor. `crond -i /tmp/.log`: GL.iNet's indicator. *Updated 30 November 2026:* the last three names added ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)) |
 | Shell pipe | `ls -la /tmp/f /tmp/.log` | `/tmp/f` listed with a line that starts with `p` |
 | Firewall rule | `iptables -t nat -S SDWAN_IP_MAPPING` and, on firmware that answers "use 'nft' tool", `nft list ruleset \| grep -i sdwan` | A rule with `127.0.0.1` on both sides |
 | State file | `ls -la /etc/mp_ip_mapping_info` and `uci -q get mptun.global.enable` | The file exists, has size 0 and a date of 20 November 2026 or later (shown in the router's own time zone), and the second command prints `0` or nothing (AstroWarp is not in use). *Added 27 November 2026:* a file dated 19 November counts too. If you find this file, the attacker ran a command on the router with full rights, and on some routers that command opened a remote shell. After a restart nothing shows which it was, so treat the router as fully compromised |
@@ -995,6 +1051,9 @@ that access at the other end.
 >   `/etc/init.d/urandom_seed` and `/lib/upgrade/keep.d/netifd` back from the firmware's own
 >   copies, and deletes `/bin/ulogd`, `/usr/bin/monitord`, `/usr/sbin/ujaild` and the copy under
 >   `/var/run`. The first round restored the start-up file only and left `/bin/ulogd` in place.
+>   *Added 30 November 2026:* it names only `ujaild` among the second-stage programs, not
+>   `dropbeard`, `nftd` or `mwan3rtmond` ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)). It copies the
+>   start-up script back before it stops processes, the order that section shows is needed.
 > - **It removes the KVM-style implant's folders whether or not the first one exists,** adds
 >   `/etc/gl_nas/.cache` to them, and removes a third scheduled-task line.
 >   *Corrected 25 November: there is no third scheduled-task line. Both scripts name the same

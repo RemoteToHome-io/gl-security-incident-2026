@@ -14,6 +14,11 @@ received the download instruction, and fetched this program from the operator's 
 file is build A, byte for byte. We did not run it
 ([the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026)).
 
+*Added 30 November 2026:* on 30 November it ran on a lab router of ours, checked in, and was
+answered "wait" every time. The server also holds three other second-stage programs for other CPU
+types, named `dropbeard`, `nftd` and `mwan3rtmond`; this page covers only `ujaild`
+([the loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)).
+
 ## In short, for an owner
 
 The loader on an infected router fetches a second program, starts it under the name
@@ -139,7 +144,7 @@ the feature is used; we keep that distinction.
 | Write any file | **Present** | `TaskWriteReq` structure (path, offset, base64) |
 | Drop a file and run it | **Present** | `TaskWriteExecReq` structure |
 | Proxy / network pivot (SOCKS5) | **Present** (capability); **not seen used** | `TaskForwardReq` structure + `Forwarding` flag; the `yamux` stream-multiplexing library and the SOCKS5 handshake string `socks5 want cmd` are built in. See note below |
-| Transport | **Present**: HTTPS over HTTP/2 | the `crypto/tls` and HTTP/2 libraries are built in; the server URL is `https://…/v1/gl/instance` |
+| Transport | **Present**: HTTPS over HTTP/2. *Corrected 30 November 2026:* HTTPS over HTTP/1.1; the client offers no ALPN | the `crypto/tls` and HTTP/2 libraries are built in; the server URL is `https://…/v1/gl/instance`. The check-in we intercepted on 30 November used HTTP/1.1 with `User-Agent: Go-http-client/1.1` ([loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)) |
 | QUIC | **Not found** | no QUIC library; terms searched: `quic-go`, `quic` |
 | WebSocket as the channel | **Unclear** | the word `websocket` appears but with no WebSocket library and no sign it is the server channel |
 | Self-update inside this stage | **Unclear** | no updater code; the `Exit` flag stops the program and the loader re-downloads it, which has the same effect |
@@ -275,9 +280,18 @@ specifically for GL.iNet routers.
 - A running process named **`/usr/sbin/ujaild`** whose program file has been **deleted** — on Linux,
   `/proc/<pid>/exe` points to `/tmp/ujaild (deleted)`. It is started by the loader, which shows
   in the process list as `/usr/bin/monitord /var/run/monitord.pid` and is described on
-  [the loader page](older-backdoor-loader.md).
+  [the loader page](older-backdoor-loader.md). *Added 30 November 2026:* on routers that report
+  another CPU type the same code gives `/usr/sbin/dropbeard`, `/usr/sbin/nftd` or
+  `/usr/sbin/mwan3rtmond`, running from the matching deleted file in `/tmp`; look for all four
+  ([the loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)).
 - Outbound HTTPS to **`up.adguardns.com`**, **`up.adguardns.org`** or **`up.adsanalypro.com`**, to
   the path `/v1/gl/instance`, at long intervals (1, 2, 12 or 24 hours).
+- *Added 30 November 2026.* **The TLS fingerprint of that connection** (build A, three handshakes on
+  one lab router): JA3 `20b279993ae2e137e62b9647c6d768fb`, JA4 `t13d131100_f57a46bbacb6_ab7e3b40a677`.
+  It offers no ALPN and sends HTTP/1.1 with `User-Agent: Go-http-client/1.1`, `Accept-Encoding: gzip`
+  and no `Content-Type`. Any Go program of the same Go version that connects the same way would give
+  the same JA4, so pair it with the server name. The loader's own connections carry the firmware's
+  `curl` fingerprint and say nothing by themselves ([loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)).
 - *Added 23 November 2026.* The text **`__DAEMON_STAGE=`** in the process's environment
   (`/proc/<pid>/environ`). **Reported** by an owner who saw
   `__DAEMON_STAGE=2/…` on an infected GL-MT6000
@@ -316,7 +330,8 @@ them with `yara` itself before relying on them.
 - Static analysis only: nothing was executed, and nothing in the malware was contacted.
   *Added 29 November 2026:* this is true of the analysis here. The download of 29 November is on
   [the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026); the
-  program was not run.
+  program was not run. *Added 30 November 2026:* on 30 November it was run, on a lab router
+  ([section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)).
 - *Updated 30 November 2026:* the two identifiers are now known on 35 routers (see "How it
   identifies the router").
 - The Go toolchain version, the meaning of the build stamps, the derivation of the two unique
