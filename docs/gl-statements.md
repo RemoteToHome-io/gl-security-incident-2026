@@ -545,6 +545,9 @@ GL.iNet staff, and is not listed here.
 | 2026-11-30 01:41:09 | charles2 | To a user who asked whether routers talk to GoodCloud for DPI even when not bound, and so could have been infected: DPI on the Brume 3 "now works independently of GoodCloud remote management"; DPI and its signature updates work without linking the router to a GoodCloud account; using DPI features alone "did not expose your router to the vulnerability" of this incident. | [73090/12](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/12) |
 | 2026-11-30 01:55:58 | charles2 | To a user asking about a router with DPI on and no GoodCloud binding: DPI "has been decoupled from GoodCloud"; a router that only had DPI on and was not linked "should not have been affected" (edited 01:56:15). | [73090/13](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/13) |
 | 2026-11-30 02:37:18 | charles2 | DPI database updates follow the upstream provider's releases: they may come about once a week, with no fixed schedule. | [73090/15](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/15) |
+| 2026-11-30 09:14:59 | bruce | To a Slate 7 owner on 4.10.2 (installed without keeping settings, GoodCloud account deleted) whose router still passed traffic but no longer answered DNS, its admin page or SSH: how to reach and restart it from a NAS on the same network and test its DNS; and "Since GoodCloud has been disabled, we can't remote support to check it." | [73056/283](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/283) |
+| 2026-11-30 09:46:30 | will.qiu | The DPI database upgrade page a user had pointed to "has been removed in the v4.11 firmware version"; it is now under the firmware upgrade page, with a link to GL.iNet's documentation (edited 09:46:47). | [73090/18](https://forum.gl-inet.com/t/router-features-going-forward-after-the-remote-exploit/73090/18) |
+| 2026-11-30 09:56:19 | bruce | To a user who asked whether the rtty fix made for Beryl AX and Mango 2 would also come for Flint 4: "The rtty issue has been fixed in Flint4 firmware v4.9.3 and above"; its release note is worded differently because that version was "internal tested and released first". | [73056/284](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/284) |
 
 ### Changes
 
@@ -603,7 +606,9 @@ not covered. The rows added on 28 November give each post's creation time, with 
 noted; some earlier rows give the time of the post's last edit instead (for example 73070/55,
 created 21 November 18:47 UTC and edited 22 November 00:24 UTC).* *Extended on 30 November 2026
 with every staff post in the same topics from our copy of 28 November 04:32 UTC to our copy of
-30 November 03:01 UTC: six posts, all made on 30 November, listed by creation time.*
+30 November 03:01 UTC: six posts, all made on 30 November, listed by creation time.* *Extended
+again on 30 November 2026 with every staff post in the same topics up to our copy of 30 November
+10:01 UTC: three more.*
 
 ## What the notice has not said in any version we hold
 
