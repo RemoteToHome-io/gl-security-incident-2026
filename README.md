@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 21:08 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-30 22:02 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -70,6 +70,9 @@ partner supporting our common customers.
 >   The second stage's check-in has its own TLS fingerprint, uses no real encryption, and the
 >   server takes a message written by someone else
 >   ([second-stage page](docs/older-backdoor-second-stage.md#detection)).
+> - **Help wanted:** if you can search a JA4 fingerprint database, or have seen the second stage's
+>   JA4 `t13d131100_f57a46bbacb6_ab7e3b40a677` in your own logs, please tell us in an issue
+>   ([what we searched](docs/older-backdoor-second-stage.md#detection)).
 >
 > What we sent, every answer, and what it does not show:
 > [the loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026) ·

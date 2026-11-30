@@ -312,6 +312,12 @@ specifically for GL.iNet routers.
   and no `Content-Type`. Any Go program of the same Go version that connects the same way would give
   the same JA4, so pair it with the server name. The loader's own connections carry the firmware's
   `curl` fingerprint and say nothing by themselves ([loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)).
+  - **Help wanted: has anyone seen this fingerprint?** On 30 November we looked it up in the two
+    public lists we could reach: the JA4+ project's own mapping file (FoxIO, `ja4plus-mapping.csv`)
+    and abuse.ch's SSL Blacklist list of JA3 fingerprints. Neither lists the JA4, the JA3 or the
+    JA4's cipher part. The JA4 fingerprint database needs a login we do not have, and we have no
+    commercial threat-intelligence feed. If you can search either, or have seen this JA4 or JA3 in
+    your own logs, please [open an issue](https://github.com/RemoteToHome-io/gl-security-incident-2026/issues/new/choose) with what you found and where.
 - *Added 23 November 2026.* The text **`__DAEMON_STAGE=`** in the process's environment
   (`/proc/<pid>/environ`). **Reported** by an owner who saw
   `__DAEMON_STAGE=2/…` on an infected GL-MT6000

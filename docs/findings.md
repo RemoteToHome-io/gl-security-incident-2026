@@ -160,7 +160,11 @@ Times are UTC. Add rows through a pull request or an issue; see [CONTRIBUTING.md
    account's log, in R-37 and R-39; the community dashboard's is in G-12.
 7. Whether the second stage of the older backdoor was ever given a task on any router. None was
    in memory on the 47 we captured (R-30).
-8. Things we could still check on devices of our own: that the LuCI process page is empty on a
+8. *Added 30 November 2026.* Whether the second stage's TLS fingerprint (JA4
+   `t13d131100_f57a46bbacb6_ab7e3b40a677`, JA3 `20b279993ae2e137e62b9647c6d768fb`) is known from
+   anywhere else. It is in neither public list we searched; the JA4 database needs a login we do
+   not have. Help is welcome: see the [second-stage page](older-backdoor-second-stage.md#detection).
+9. Things we could still check on devices of our own: that the LuCI process page is empty on a
    Qualcomm model (G-13); the two detection rules for the second stage under `yara` itself.
    (*25 November 2026:* the registration record of `gl-inet.top` was on this list; we looked it up
    on 24 November, A-7.)
