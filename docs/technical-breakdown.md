@@ -467,6 +467,27 @@ A plain text search of the saved `ulogd`, start-up script, `ujaild` and `monitor
 routers found no match for "wireguard", "wireguard_server", "uci " or `wg show|set|genkey`. The
 binaries may hide their strings, so that is not a negative.
 
+*Added 30 November 2026: what changed, on three routers.* For three of the backdoored routers with
+that rewrite, we hold a configuration backup taken five to eight months before the install. The
+sweep had recorded the file after the install: its size, its SHA-256, and for each section its
+type, its option names and a hash of its public key and name. On all three the file after the
+install is byte-identical to the one in the backup. The write 9 to 12 seconds after the install
+changed nothing in it.
+
+| Model, firmware at the sweep | Backup taken | Backdoor installed (router clock) | Rewrite after the install | File after the install, against the backup |
+|---|---|---|---|---|
+| GL-MT2500, 4.7.0 | January 2025 | 15 September 2025 | 10 s | same size, same SHA-256, same 4 sections |
+| GL-MT3000, 4.7.4 | June 2025 | 7 December 2025 | 10 s | same size, same SHA-256, same 4 sections |
+| GL-MT3000, 4.7.4 | July 2025 | 20 December 2025 | 11 s | same size, same SHA-256, same 4 sections |
+
+How we checked: each backup archive was read in memory and matched to its router by the ZeroTier
+network in it and by all four WireGuard public keys. Its `wireguard_server` was then hashed and
+compared, section by section, with the sweep's record. Limits: three routers; the sweep kept the
+first 16 hexadecimal digits of the SHA-256; a comparison of the end state cannot show a change that
+was made and undone within the same write; and what makes the write is still not known. This
+agrees with a forum user's report from weekly backups of their own router
+([post 22](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/22)).
+
 **How it was installed is not known.** We have no direct evidence that it came through the cloud.
 The batch dates across unrelated networks, routers with no public address, and binding to
 GoodCloud before each install date are why the cloud is the first question to ask. They do not
@@ -601,7 +622,9 @@ the first boot (finding K-12, [kvm-firmware.md](kvm-firmware.md)).
    until it is fixed.
 2. **How the older backdoor was installed.**
 3. **What changed in `/etc/config/wireguard_server`** 9 to 12 seconds after each backdoor install.
-   Only a copy of the file from before, or GL.iNet's records, can show it.
+   Only a copy of the file from before, or GL.iNet's records, can show it. *30 November 2026:* on
+   three routers for which we hold a backup from before the install, nothing changed
+   ([The older backdoor](#the-older-backdoor)); what makes the write is still not known.
 4. **Whether devices with the cloud service on but not bound to an account were reachable.**
 5. **Whether the fixed firmware of every model carries the same handler fix.** We have read it
    in one. The clean-up script is the same in the seventeen builds we unpacked; the GL-E5800

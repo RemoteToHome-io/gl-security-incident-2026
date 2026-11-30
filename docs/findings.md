@@ -90,6 +90,7 @@ Times are UTC. Add rows through a pull request or an issue; see [CONTRIBUTING.md
 | R‑49 | The server's reply depends on the router's details. On `cdn.adguardns.com`, a beacon with the cleaned router's identifier and the lab router's details got no task; the same identifier with the cleaned router's own details got one, twice. On `cdn.adguardns.org`, four beacons with that identifier and the lab router's details got HTTP 400 with no body. Which field is checked is not isolated. A beacon at least seven days old was accepted. | Verified by RemoteToHome, 2026-11-29 | Same |
 | R‑50 | Download tokens: each tasking reply carried a different token, found in none of our records from the cleaned routers. One used about two minutes after issue was refused (HTTP 400); one requested 0.53 s after the beacon was sent worked. What decides is not shown. | Verified by RemoteToHome, 2026-11-29 | Same |
 | R‑51 | On a lab router running the loader, on each of three boots checked, the running `monitord`'s `/proc/<pid>/exe` read `/usr/bin/monitord (deleted)`, and a different file stood at `/usr/bin/monitord`; on the timed boot that file was written one to two seconds after the loader started, at the interpreter's size. The cleaned routers' saved records show the same: of the 51 with the loader running, the exe ended in `(deleted)` on 49; on the 30 of those where the clock allows the comparison, the file was written 1.3-2.7 s after the loader started; on the 2 not deleted, the loader had been started 20 and 27 days after boot. The writer is not identified. | Verified by RemoteToHome, 2026-11-29: three lab boots, and the saved records of 22 and 26 November; cause open | [Loader page §1](older-backdoor-loader.md#1-what-the-file-is-and-why-standard-tools-refuse-it) |
+| R‑52 | On three routers with the older backdoor (one GL-MT2500 and two GL-MT3000, on 4.7.0 and 4.7.4 when swept), `/etc/config/wireguard_server` after the install is byte-identical to the copy in a configuration backup taken five to eight months before the install: same size, same SHA-256, same four sections with the same public keys, names and option names. The write 9 to 12 seconds after each install changed nothing in the file. What makes that write is still not known. | Verified by RemoteToHome, 30 November 2026: each backup read in memory, matched to its router by its ZeroTier network and all four WireGuard public keys, and compared with the sweep's hashed record of the file | [Technical breakdown, the older backdoor](technical-breakdown.md#the-older-backdoor) |
 
 ## The remote address
 
@@ -146,6 +147,8 @@ Times are UTC. Add rows through a pull request or an issue; see [CONTRIBUTING.md
    of no first-hand report of its files on a router (K-13).
 5. How the older backdoor in R-11 was installed, and what rewrites the VPN server settings file
    at that moment.
+   *30 November 2026:* on three routers that rewrite changed nothing in the file (R-52); what makes
+   it is still not known.
 6. How many devices were reached. Our own count is in the [field survey](field-survey.md) and, from our GoodCloud
    account's log, in R-37 and R-39; the community dashboard's is in G-12.
 7. Whether the second stage of the older backdoor was ever given a task on any router. None was

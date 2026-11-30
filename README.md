@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 10:28 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-30 11:12 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -26,6 +26,17 @@ partner supporting our common customers.
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 30 November 2026: the older backdoor's write to the VPN server settings changed nothing,
+> on three routers we could check.**
+>
+> On most routers with the older backdoor, `/etc/config/wireguard_server` was written 9 to 12
+> seconds after the install. For three of ours we hold a configuration backup from five to eight months
+> before the install. On all three the file after the install is byte-identical to the backup:
+> same size, same SHA-256, same sections and keys. What makes that write is still not known, and
+> we still treat VPN keys on such a router as read.
+> [The table and how we checked](docs/technical-breakdown.md#the-older-backdoor) ·
+> [finding R-52](docs/findings.md)
 
 > **New, 30 November 2026: GL.iNet says it "reported to CRA".**
 >
@@ -661,7 +672,10 @@ account files (`/etc/passwd-`, `/etc/shadow-`) written about an hour after the i
 where a before-and-after exists nothing in the file changed. We saved only the change time on
 ours, so we cannot confirm it. *Corrected 23 November: this page said the file was left "as
 the intruder left it"; the one documented comparison shows no change.* We still treat the VPN
-keys on such a router as read.
+keys on such a router as read. *Added 30 November 2026:* on three of our routers we can now
+confirm it. Against configuration backups taken five to eight months before the install, the
+file after the install was byte-identical on all three
+([how we checked](docs/technical-breakdown.md#the-older-backdoor)).
 
 **Are the file dates real?** Our install dates are the routers' own file times. One owner's
 weekly backups show the files absent in one backup and present in the next, matching the file
@@ -1069,7 +1083,9 @@ What we have read ourselves is the GL-MT3000 build, compared with the one before
   file is in `/etc/config`, which an upgrade with settings kept carries over whole, and the
   clean-up does not look at it. *Corrected 23 November:* one forum user with weekly backups
   reports that the rewrite left the file's content unchanged ([post 22](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/22)); we cannot check that
-  on ours. See [The older backdoor, step by step](#the-older-backdoor-step-by-step).
+  on ours. See [The older backdoor, step by step](#the-older-backdoor-step-by-step). *Added
+  30 November 2026:* on three of ours, compared with backups from before the install, the file
+  was unchanged ([details](docs/technical-breakdown.md#the-older-backdoor)).
 - **An update does not take back what was read.** A router with the remote shell or the older
   backdoor has had everything on it readable by someone else: its SSH keys, the Wi-Fi and admin
   passwords, VPN keys and profiles, its Tailscale and ZeroTier identities, DDNS and cloud

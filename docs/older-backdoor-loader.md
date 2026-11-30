@@ -433,6 +433,8 @@ code either: a search of both of its builds for `wireguard` and `/etc/config` fi
 a command given afterwards. One owner with weekly backups reports that the rewrite left the
 file's content unchanged
 ([post 22](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/22)).
+*Added 30 November 2026:* we found the same on three of our routers, against backups taken before
+the install ([technical breakdown](technical-breakdown.md#the-older-backdoor)).
 
 The loader has one dead function that would run `ps | grep "nginx" | ...` to kill a process named
 `nginx`; it is defined but never called.
