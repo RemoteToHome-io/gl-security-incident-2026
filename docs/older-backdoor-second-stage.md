@@ -301,12 +301,25 @@ specifically for GL.iNet routers.
   ([issue 24](https://github.com/admonstrator/glinet-csa-2026-01/issues/24)). **Verified by us**
   as far as the files go: the text `__DAEMON_STAGE` is in both builds we hold, once in each. We
   did not save the environment of a running copy, so we have not seen the variable set. This
-  mark does not depend on the program's name or on its servers.
+  mark does not depend on the program's name or on its servers. *Added 30 November 2026:* now seen
+  on a running copy: `__DAEMON_STAGE=2` is in the environment of `ujaild` running on our lab router
+  (build A; see below).
 
 ### In a file or in memory (stable markers, the same in both builds)
 
 - The RC4 ciphertext constants above (`0329bd5c…`, `033cbb50…`, `442dbb43…`) — stable because the
   key and plain text are fixed.
+- *Added 30 November 2026.* **Checked on a running copy with the router's own tools.** On our lab
+  GL-MT3000 (firmware 4.7.4, BusyBox 1.33.2), with build A running as `ujaild` from
+  `/tmp/ujaild (deleted)`, a read of `/proc/<pid>/exe` with `tr '\000' '\n' | grep -cF` found the
+  three prefixes `0329bd5c9c72cd95433933c6dfe3a8089d`, `442dbb438c6785d61b216a8ad2` and
+  `033cbb50d03ac68f0b233782d9e3` on 3, 1 and 1 lines, and `__DAEMON_STAGE` on 1. A control in the
+  same read (the word `BusyBox` in the shell's own program) came out above 0, so the search works
+  there; the second stage was the only process running from a deleted file. On that firmware
+  `busybox` alone and `busybox --list` answer "applet not found"; the applets work, and the version
+  shows in an applet's `--help` (we used `readlink --help`). One device and one build: the
+  other three second-stage programs (`dropbeard`, `nftd`, `mwan3rtmond`) and build B were not
+  checked.
 - *Added 23 November 2026.* Use the short server prefix above, not a longer one. A 40-character
   prefix, `442dbb438c6785d61b216a8ad2eabb06c0120007`, has been proposed elsewhere as a mark
   ([issue 24](https://github.com/admonstrator/glinet-csa-2026-01/issues/24)). It covers the two
