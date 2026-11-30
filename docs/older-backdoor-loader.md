@@ -660,6 +660,9 @@ We fetched each of the four from both groups of names (group 2 asked at
   later (21:47 to 21:49, 10:16 to 10:17). The build number in each program, `25120821` and
   `25101510`, is the year, month, day and hour of that local time. Each set of four was packed
   within about one minute.
+- The ZIP entries also record, in all eight: made on a Unix-type system (the "made by" field, 3),
+  file mode 755, and the Unix owner field (`ux`, 0x7875) with user 501 and group 20. We record
+  these as read and draw no conclusion from them.
 - All eight hold the three hex strings and `__DAEMON_STAGE` given under "Detection" on the
   [second-stage page](older-backdoor-second-stage.md#detection), the same number of times each, so
   those marks do not depend on the name or the CPU type.
