@@ -250,6 +250,21 @@ command line; a process id; and two identifiers, `UniqueID` and `UniqueID2`. `Un
 library, `UniqueID2` is (Inferred) a generated UUID. The exact derivation is Not determined. The
 per-router values themselves are owner data and are not published here.
 
+*Corrected 30 November 2026:* the two identifiers are not derived. They are the router's own
+values, sent as they are.
+- In the saved memory of 35 of the routers we cleaned, the check-in is held as one JSON object
+  with 13 keys: `OS`, `Arch`, `BuildVersion`, `Hostname`, `Username`, `Args`, `PID`, `Seq`,
+  `Sleep`, `Version`, `Macs`, `UniqueID` and `UniqueID2`.
+- On all 35, `UniqueID` is the router's device MAC address, in lower case with colons, and
+  `UniqueID2` is its serial number. `Version` is the model and firmware version, as
+  `<model> <glversion>`. Each was compared with that router's own loader beacon, and the
+  values never printed.
+- So `UniqueID2` is not a generated UUID, as inferred above.
+- On the other 16 routers the memory we saved holds no check-in value, so they are not tested.
+
+**Verified by RemoteToHome**, 30 November 2026: exact comparison on 35 routers, with a control
+(each check-in compared with another router's beacon) that differed on every one.
+
 In short, the program reads GL.iNet-specific files to fingerprint the device, so it was written
 specifically for GL.iNet routers.
 
@@ -302,6 +317,8 @@ them with `yara` itself before relying on them.
   *Added 29 November 2026:* this is true of the analysis here. The download of 29 November is on
   [the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026); the
   program was not run.
+- *Updated 30 November 2026:* the two identifiers are now known on 35 routers (see "How it
+  identifies the router").
 - The Go toolchain version, the meaning of the build stamps, the derivation of the two unique
   identifiers, and the command numbers used for each task are Not determined (no task was in
   memory on the routers we examined, so no command number was observed). *Corrected 25 November
