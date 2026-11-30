@@ -383,7 +383,9 @@ Across all replies recovered from the 47 images:
   password, `JHWmVqTwEryeXiAyXwEnCmKrQvRtnpxV`, is the same across the whole set. The file is
   deleted after it starts (§8), so it is not on disk and not in the loader's memory. We copied the
   running program from its own process on each router; see
-  [the second stage](older-backdoor-second-stage.md).
+  [the second stage](older-backdoor-second-stage.md). *Added 30 November 2026:* `ujaild` is the
+  name for routers that report 64-bit ARM; for other CPU types the server gives `dropbeard`, `nftd`
+  or `mwan3rtmond` (section 14).
 - The download path is `/v1/gl/download`, with a per-router token of the form
   `?token=<16 characters>` (letters and digits). The token is attacker-issued per router; we do not
   publish the real values.
@@ -494,7 +496,7 @@ value specific to any one device.
 | Beacon servers | `cdn.adguardns.com`, `cdn.adguardns.org`, `cdn.lede-openproject.org`, `cdn.adxinsight.com`, `cdn.openwrt-project.org` |
 | Beacon path | `/v1/gl/access` |
 | Download path | `/v1/gl/download?token=<16 characters>` |
-| Second stage name | `ujaild` |
+| Second stage name | `ujaild` (64-bit ARM). *Added 30 November 2026:* `dropbeard`, `nftd` or `mwan3rtmond` on other CPU types (section 14) |
 | Second-stage ZIP password | `JHWmVqTwEryeXiAyXwEnCmKrQvRtnpxV` |
 | Obfuscation key | `fe9d8e6705d3338031c2f3ab8d0cd0e7a929c8ab977d0e696dfe905e05f0f37b` |
 | Protocol version | `v2.1` |

@@ -84,6 +84,8 @@ How they were fetched: [the loader page, section 14](older-backdoor-loader.md#14
 of each build):
 
 - 64-bit ARM (`AArch64`) ELF executables, statically linked, stripped, entry point `0x8bce0`.
+  *Added 30 November 2026:* these are the 64-bit ARM members of two sets of four ("The samples"
+  above); the other six were not read beyond the hashes and markers given there.
 - Written in Go. Both carry a Go build-info header (`\xff Go buildinf:`) but the Go version string
   in it has been blanked to `unknown`.
 - Obfuscated with [garble](https://github.com/burrowers/garble): the Go function-table magic number
@@ -355,6 +357,13 @@ Two YARA rules, one for a file on disk and one for process memory, are in
 checked the rules' conditions with our own byte search: the file rule matches both builds and
 not the loader or ordinary programs; the memory rule matches all 47 memory images. Please test
 them with `yara` itself before relying on them.
+
+*Updated 30 November 2026:* the file rule of 23 November required a 64-bit ARM file and a 64-bit
+Go header, so it missed the six other second-stage programs, although they hold every string it
+looks for. The rule file now takes any ELF file and the Go header's common prefix. By the same
+byte search it matches all eight programs and not the loader (both builds), an ordinary Go
+program, `ls` or BusyBox. The memory rule is unchanged; it was built from 64-bit ARM memory
+images only.
 
 ## Limits
 

@@ -12,13 +12,27 @@
   strings across 47 process-memory images (the memory condition matches all 47; an earlier "2 of"
   draft matched only 31 of 47, because some images had already dropped the full check-in JSON from
   the heap). See the accompanying write-up for the method and evidence.
+
+  Updated 2026-11-30: the operator's servers hold a second-stage program for each CPU type, named
+  ujaild (aarch64), dropbeard (MIPS little-endian), nftd (MIPS big-endian) and mwan3rtmond (32-bit
+  ARM), in both builds. The 2026-11-23 file rule required a 64-bit ARM file and a 64-bit Go header
+  and so missed the six others, although they hold every string it looks for. The file rule now
+  takes any ELF file and the Go header's common prefix. Checked by our own byte search of all eight
+  programs (it matches all eight) and of the loader and an ordinary Go program (no match):
+    8b82de563ab5d15c43e8663ba5d0103f31580676e627074a992eee48cac43020  dropbeard,   build 25120821
+    36d6184afa43cce0ecd6fcefbc557a2ccdd16af71813a851bb07f9b5dee52f1b  nftd,        build 25120821
+    7e336e2d295fad83eb86fde1197de3ec5e16d6ba3b61973aec3bcf90c8cc8a68  mwan3rtmond, build 25120821
+    6edd6cfa430d62f25a31425414210e4cb28701b6f734da2849f5ab635f8d70bd  dropbeard,   build 25101510
+    1f09fd3d5c5ce8c7105533487b525cd77681bb28ca5b6535210454c15569d3ec  nftd,        build 25101510
+    b696bd3f7a0d6fc4203486849afd3fa22edc7346e58505c5ab3661e60eb55430  mwan3rtmond, build 25101510
+  The memory rule is unchanged and was built from 64-bit ARM memory images only.
 */
 
 rule GLiNet_ujaild_second_stage_file
 {
     meta:
-        description = "Go/garble aarch64 implant 'ujaild': RC4-hex-encrypted GL paths and C2 URL, original-name table"
-        date = "2026-11-23"
+        description = "Go/garble implant 'ujaild' and its MIPS/ARM siblings dropbeard, nftd, mwan3rtmond: RC4-hex-encrypted GL paths and C2 URL, original-name table"
+        date = "2026-11-30"
         license = "GPL-3.0-or-later"
     strings:
         // RC4(key "github.com/google/uuid") of "/proc/gl-hw-info/" as hex text, common prefix of
@@ -37,9 +51,9 @@ rule GLiNet_ujaild_second_stage_file
         $n6 = "AutoKill" ascii
         $m1 = "unknown message type `%c`" ascii
         $m2 = "unknown op: %v" ascii
-        $go = { FF 20 47 6F 20 62 75 69 6C 64 69 6E 66 3A 08 02 }  // "\xff Go buildinf:" header
+        $go = { FF 20 47 6F 20 62 75 69 6C 64 69 6E 66 3A }  // "\xff Go buildinf:" header (any pointer size)
     condition:
-        uint32(0) == 0x464c457f and uint16(18) == 0xb7 and $go and
+        uint32(0) == 0x464c457f and $go and
         ( ($enc_glhw and $enc_glver) or ($enc_url and 3 of ($n*)) ) and 1 of ($m*)
 }
 

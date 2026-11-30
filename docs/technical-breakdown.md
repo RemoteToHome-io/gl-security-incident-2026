@@ -402,7 +402,9 @@ Its parts, as measured on those routers:
   byte for byte.
 - **The second stage, `ujaild`.** Runs as `/usr/sbin/ujaild` from a file in `/tmp` that is
   deleted once it has started. The copy from a GL-MT3000 is a statically linked 64-bit ARM
-  program with its symbols removed, and carries a Go build marker. Copied from the running process on all 49 routers, it has two
+  program with its symbols removed, and carries a Go build marker. *Added 30 November 2026:* it is
+  the 64-bit ARM one of four; for other CPU types the server gives `dropbeard`, `nftd` or
+  `mwan3rtmond` ([loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)). Copied from the running process on all 49 routers, it has two
   SHA-256 values:
   - `311b5767e7d63e7dbdc1476c36608b8d7ef729c8bbcc64ded63b9470396351d6`, 6,815,892 bytes, 42
     routers; the same as a sample another owner collected from a GL-AX1800 (Reported);
@@ -547,7 +549,8 @@ all 46 lines (finding R-20).
 23 November. The two builds of 24 November that we read carry a new one of 76 lines: it also ends the `monitord`
 and `ujaild` processes, deletes `/bin/ulogd`, `/usr/bin/monitord` and `/usr/sbin/ujaild`, restores
 the keep-list file, and removes `/etc/config/.gl`, `/etc/glinet/.cache` and `/etc/gl_nas/.cache`
-without the condition (finding R-40; not tested on a device).
+without the condition (finding R-40; not tested on a device). *Added 30 November 2026:* of the four
+second-stage names it names only `ujaild` ([loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)).
 
 **The same script in every build (finding R-23).** On 23 November we took the fixed build of
 each of the eighteen models from the mirror, each matching its published SHA-256, and unpacked
