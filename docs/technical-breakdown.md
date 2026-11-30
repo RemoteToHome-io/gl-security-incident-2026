@@ -453,7 +453,12 @@ on record.
 `/etc/config/wireguard_server` was changed 9 to 12 seconds after the backdoor files were written;
 on the other three it was changed much later. (*Note, 25 November 2026:* counted on the morning
 of 22 November over the 30 backdoored routers checked by then that gave a dated install, not
-over all 49.) We had saved only its change time, so what changed is not known. Three explanations are ruled out:
+over all 49.) *Updated 30 November 2026:* recounted over all 49 from the second sweep's records
+of 26 November. 40 have a dated install; for 39 of them the record holds the file's times. On 33 of
+the 39 the file's last change was 9 to 12 seconds after the install. On the other 6 it was last
+changed between about a day and eight months later. A file time shows only the latest write, so an
+earlier write on those 6 cannot be ruled out. The other 9 routers recorded an install time of
+1 January 1970 and cannot be timed. We had saved only its change time, so what changed is not known. Three explanations are ruled out:
 
 - No WireGuard peer public key appears on more than one network (0 over 157 routers with the
   configuration read, 37 of them backdoor routers), so the installer did not add one shared peer.

@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 11:12 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-30 18:19 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -30,8 +30,8 @@ partner supporting our common customers.
 > **New, 30 November 2026: the older backdoor's write to the VPN server settings changed nothing,
 > on three routers we could check.**
 >
-> On most routers with the older backdoor, `/etc/config/wireguard_server` was written 9 to 12
-> seconds after the install. For three of ours we hold a configuration backup from five to eight months
+> On most routers with the older backdoor (33 of the 39 we could time), `/etc/config/wireguard_server`
+> was written 9 to 12 seconds after the install. For three of ours we hold a configuration backup from five to eight months
 > before the install. On all three the file after the install is byte-identical to the backup:
 > same size, same SHA-256, same sections and keys. What makes that write is still not known, and
 > we still treat VPN keys on such a router as read.
@@ -661,7 +661,9 @@ resolver keeps a query log, search it for these names.
 **The VPN server settings file.** On 27 of our 30 routers with a dated install,
 `/etc/config/wireguard_server` was changed 9 to 12 seconds after the backdoor's files were
 written. (*Note, 25 November:* that count is from the morning of 22 November, over the 30 backdoored
-routers checked by then that gave a dated install, not over all 49.)
+routers checked by then that gave a dated install, not over all 49.) *Updated 30 November:* over all
+49, from the second sweep's records, it is 33 of the 39 with a dated install and the file's times
+([details](docs/technical-breakdown.md#the-older-backdoor)).
 Three forum users report the file changed at or right after the install on their own
 routers ([post 19](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/19), [post 21](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/21), [post 22](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/22)). One of
 them keeps weekly backups of the router's files and reports that the file was rewritten 11
@@ -1079,7 +1081,8 @@ What we have read ourselves is the GL-MT3000 build, compared with the one before
 - **The VPN server settings were changed on most routers with the older backdoor, and an
   upgrade keeps them.** On 27 of the 30 such routers with a dated install,
   `/etc/config/wireguard_server` was changed 9 to 12 seconds after the backdoor's files were
-  written (counted on 22 November over the 30 checked by then, not over all 49). We had saved only the time of the change, so we do not know what was changed. That
+  written (counted on 22 November over the 30 checked by then, not over all 49; *updated
+  30 November:* 33 of 39 over all 49). We had saved only the time of the change, so we do not know what was changed. That
   file is in `/etc/config`, which an upgrade with settings kept carries over whole, and the
   clean-up does not look at it. *Corrected 23 November:* one forum user with weekly backups
   reports that the rewrite left the file's content unchanged ([post 22](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/22)); we cannot check that
