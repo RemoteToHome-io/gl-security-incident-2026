@@ -60,6 +60,24 @@ our hashing confirms it and adds the second, smaller build B.
 *Added 29 November 2026:* the operator's server still served build A on 29 November
 ([the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026)).
 
+*Added 30 November 2026:* builds A and B are each a set of four programs, one per CPU type, and
+this page covers the 64-bit ARM one of each. The other six (`dropbeard`, `nftd`, `mwan3rtmond`
+in each build) were fetched from the operator's servers on 30 November, decrypted and hashed,
+not run. All eight hold the markers under "Detection" below. Hashes:
+
+| Build | `arch` / `endian` | Name | Size (bytes) | SHA-256 of the program |
+|---|---|---|---|---|
+| A (`25120821`) | `aarch64` / little | `ujaild` | 6,815,892 | `311b5767e7d63e7dbdc1476c36608b8d7ef729c8bbcc64ded63b9470396351d6` |
+| A (`25120821`) | `mips` / little | `dropbeard` | 7,864,499 | `8b82de563ab5d15c43e8663ba5d0103f31580676e627074a992eee48cac43020` |
+| A (`25120821`) | `mips` / big | `nftd` | 7,864,499 | `36d6184afa43cce0ecd6fcefbc557a2ccdd16af71813a851bb07f9b5dee52f1b` |
+| A (`25120821`) | `armv7l` / little | `mwan3rtmond` | 7,078,036 | `7e336e2d295fad83eb86fde1197de3ec5e16d6ba3b61973aec3bcf90c8cc8a68` |
+| B (`25101510`) | `aarch64` / little | `ujaild` | 6,750,356 | `53736d5db721a358bec5b9ddf6056df73b36fc5330300342c42f866a05191432` |
+| B (`25101510`) | `mips` / little | `dropbeard` | 7,864,499 | `6edd6cfa430d62f25a31425414210e4cb28701b6f734da2849f5ab635f8d70bd` |
+| B (`25101510`) | `mips` / big | `nftd` | 7,864,499 | `1f09fd3d5c5ce8c7105533487b525cd77681bb28ca5b6535210454c15569d3ec` |
+| B (`25101510`) | `armv7l` / little | `mwan3rtmond` | 7,078,036 | `b696bd3f7a0d6fc4203486849afd3fa22edc7346e58505c5ab3661e60eb55430` |
+
+How they were fetched: [the loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026).
+
 ## What the two builds are
 
 **How it is known — Verified** (`readelf`, and a Python reader of the Go function table, on one copy

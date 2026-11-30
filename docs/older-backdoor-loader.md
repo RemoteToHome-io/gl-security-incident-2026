@@ -628,10 +628,48 @@ The loader reports the CPU type (`uname -m`) as `arch` and the byte order as `en
   not tried.
 - **The hashes are of the encrypted files as the server sends them,** not of the programs that
   land on a router. We hashed the three new files and deleted them; we did not keep, decrypt or
-  run them. Search for them by name, not by these hashes.
+  run them. Search for them by name, not by these hashes. *Added later on 30 November:* we then
+  kept and decrypted all eight programs, still without running them; their hashes are in the next
+  part.
 - The `aarch64` file is the one our lab router runs (build A, section 13). Which GL.iNet models
   report `mips` or `armv7l` we have not tested. All 49 routers we cleaned ran `ujaild`, and
   our records of them contain none of the other three names.
+
+### All eight programs, as they land on a router (added later on 30 November)
+
+We fetched each of the four from both groups of names (group 2 asked at
+`cdn.lede-openproject.org`), kept them, and decrypted them as data with the loader's own command
+(section 8). Each download opens with the password in section 9 and holds one file. None was run.
+
+| Build | `arch` / `endian` | Name | Size (bytes) | SHA-256 of the program |
+|---|---|---|---|---|
+| A (`25120821`) | `aarch64` / little | `ujaild` | 6,815,892 | `311b5767e7d63e7dbdc1476c36608b8d7ef729c8bbcc64ded63b9470396351d6` |
+| A (`25120821`) | `mips` / little | `dropbeard` | 7,864,499 | `8b82de563ab5d15c43e8663ba5d0103f31580676e627074a992eee48cac43020` |
+| A (`25120821`) | `mips` / big | `nftd` | 7,864,499 | `36d6184afa43cce0ecd6fcefbc557a2ccdd16af71813a851bb07f9b5dee52f1b` |
+| A (`25120821`) | `armv7l` / little | `mwan3rtmond` | 7,078,036 | `7e336e2d295fad83eb86fde1197de3ec5e16d6ba3b61973aec3bcf90c8cc8a68` |
+| B (`25101510`) | `aarch64` / little | `ujaild` | 6,750,356 | `53736d5db721a358bec5b9ddf6056df73b36fc5330300342c42f866a05191432` |
+| B (`25101510`) | `mips` / little | `dropbeard` | 7,864,499 | `6edd6cfa430d62f25a31425414210e4cb28701b6f734da2849f5ab635f8d70bd` |
+| B (`25101510`) | `mips` / big | `nftd` | 7,864,499 | `1f09fd3d5c5ce8c7105533487b525cd77681bb28ca5b6535210454c15569d3ec` |
+| B (`25101510`) | `armv7l` / little | `mwan3rtmond` | 7,078,036 | `b696bd3f7a0d6fc4203486849afd3fa22edc7346e58505c5ab3661e60eb55430` |
+
+- **Build A is the set on the `adguardns` names; build B is the set on the four older names.**
+  The group-2 `ujaild` is, byte for byte, the build B of the
+  [second-stage page](older-backdoor-second-stage.md#the-samples).
+- Each download holds one file. The ZIP records its time twice: in UTC, 8 December 2025 13:47 to
+  13:49 for build A and 15 October 2025 02:16 to 02:17 for build B, and in local time, eight hours
+  later (21:47 to 21:49, 10:16 to 10:17). The build number in each program, `25120821` and
+  `25101510`, is the year, month, day and hour of that local time. Each set of four was packed
+  within about one minute.
+- All eight hold the three hex strings and `__DAEMON_STAGE` given under "Detection" on the
+  [second-stage page](older-backdoor-second-stage.md#detection), the same number of times each, so
+  those marks do not depend on the name or the CPU type.
+- The downloads of build B as served (encrypted), all four with
+  `last-modified: Fri, 07 Nov 2025` 04:26:59 or 04:27:00 GMT: `ujaild` 2,871,712 bytes
+  `db041174d4dc9fca77156e0b2bfab3ed0e4c405b32ce96f26f761296fb1dc35b`; `dropbeard` 2,933,872 bytes
+  `5938fef415a90cab399985b0e9845fd8aed691026b6e13a0442141dd59cfb67f`; `nftd` 3,002,640 bytes
+  `9400eabc231d5b407bee9498acb50db74b936b2dbe13596df2e4fc1504e057c6`; `mwan3rtmond` 3,041,280
+  bytes `96d4111f5c33ff99d3232d7a278fc16ef9df73a62d6380d436aa286f7f53eb94`.
+- Not done: none was run or disassembled. The samples are kept privately and not shared.
 
 ### Where to look on a router
 
@@ -712,7 +750,8 @@ functions. The shell runs them whenever the script is read, whatever it was aske
   serve a different file: 2,871,712 bytes, `last-modified: Fri, 07 Nov 2025 04:26:59 GMT`, the
   same from all three. Its size and date differ from build A; whether it is build B (the
   [second-stage page](older-backdoor-second-stage.md#the-samples)) we have not checked, and we
-  did not keep it.
+  did not keep it. *Added later on 30 November:* it is build B, byte for byte, and these names
+  hold all four CPU types too (the table above).
 
 ### The second stage ran
 
@@ -756,7 +795,8 @@ itself ran the whole chain ten times.
 
 ### What it does not show
 - Whether the other three programs run on GL.iNet routers, and on which models.
-- What the three new programs contain.
+- What the three new programs contain. *Added later on 30 November:* they hold the same marks
+  (above); they were not otherwise analysed.
 - Where the operator's servers are; every reply came through Cloudflare.
 - What the second stage is for: in two days it received only "wait".
 - Whether the operator noticed the run.

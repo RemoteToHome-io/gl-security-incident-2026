@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 20:34 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-30 20:47 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -51,7 +51,10 @@ partner supporting our common customers.
 >   look for all four:** a process
 >   `/usr/sbin/<name>` running from a deleted file `/tmp/<name>`. We have run and seen only
 >   `ujaild`. The other three names come from the server's replies; we have not run them, and we
->   have not tested which GL.iNet models report which CPU type.
+>   have not tested which GL.iNet models report which CPU type. *Added later on 30 November:* we
+>   fetched and decrypted all four from both groups of servers, eight programs, without running
+>   them. Their SHA-256 values are on the loader page, and all eight hold the same detection marks
+>   ([second-stage page](docs/older-backdoor-second-stage.md#detection)).
 > - **Any call of the changed start-up script runs the backdoor again.** With the loader stopped,
 >   one call of `/etc/init.d/urandom_seed enabled` started a new loader. It contacted its server in
 >   the same second, and 30 seconds later a new second stage was running. The router's service
@@ -70,7 +73,7 @@ partner supporting our common customers.
 >
 > What we sent, every answer, and what it does not show:
 > [the loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026) ·
-> findings R-53 to R-57 in [all findings](docs/findings.md)
+> findings R-53 to R-58 in [all findings](docs/findings.md)
 
 > **New, 30 November 2026: the older backdoor's write to the VPN server settings changed nothing,
 > on three routers we could check.**
