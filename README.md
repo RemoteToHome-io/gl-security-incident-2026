@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 07:57 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-11-30 08:50 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -32,9 +32,12 @@ partner supporting our common customers.
 > Asked in the COO's forum topic whether GL.iNet had reported the incidents to law enforcement and
 > to regulators, and kept the logs, the staff account that posted the COO's message replied on
 > 30 November at 00:53 UTC: "We definitely reported to CRA in time", and GL.iNet's forensic firm is
-> following up other legal actions. The post does not spell out "CRA" (an earlier reply by a user
-> names the EU Cyber Resilience Act so), does not say which body received the report or on what
-> date, and does not mention law enforcement or the logs. We have not checked it.
+> following up other legal actions. The post does not spell out "CRA", does not say which body
+> received the report or on what date, and does not mention law enforcement or the logs. We have
+> not checked it. The forum records the reply as an answer to post 22, which does not mention the
+> CRA. The only earlier use of "CRA" in the topic is post 24, a user's reply to post 22 that names
+> the EU Cyber Resilience Act so
+> ([73365/24](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-security-incident/73365/24)).
 > [The post](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/27) ·
 > [finding G-21](docs/findings.md) ·
 > [our record](docs/gl-statements.md#a-message-from-glinets-coo-27-november-2026)
