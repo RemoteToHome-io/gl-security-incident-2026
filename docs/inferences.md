@@ -392,6 +392,66 @@ order and case of the reply headers before Cloudflare rewrites them would also n
 
 ---
 
+## Inference 7. The operator's working clock is at UTC+5 to UTC+8, and the files say nothing more about region
+
+*Added 1 December 2026.* Facts: finding R-60, and the loader page,
+[section 14](older-backdoor-loader.md#14-observed-live-30-november-2026).
+
+**In one sentence:** the person who set up the older backdoor worked on a clock set to UTC+8, at hours that
+fit waking life only between UTC+5 and UTC+8; nothing else in what we hold points to a place.
+
+### The facts it rests on
+
+- **The packing machine's clock.** Both builds, eight weeks apart, were packed on a machine whose local time
+  was 8 hours ahead of UTC, and the build number inside each program follows that local clock. So UTC+8 was
+  that machine's working setting, not a one-off of the packing step.
+- **The hours of the hand-made steps.** The 14 set-up steps whose times are recorded by others (domain
+  registrations, first Cloudflare certificates, packing) fall between 02:00 and 15:59 UTC. Placed in any time
+  zone from UTC-12 to UTC+14, they all land between 07:00 and 23:59 local only at UTC+5, +6, +7 and +8. At UTC+8
+  they fall between 10:00 and midnight. Two domain-buying sessions months apart (4 July and 8 December 2025)
+  both happened between 07:25 and 08:09 UTC.
+- **The infections themselves run at all hours.** The check-in server's registration times for 51 routers
+  (finding R-59) fall in 35 separate batches spread over the whole day, nine of them between midnight and
+  07:00 at UTC+8, and about half on a Saturday or Sunday. That looks automated, so it says little about anyone's
+  working hours.
+- **No language other than English.** None of the authors' own text in any other language is in the eight
+  programs or the loader. The loader's English has one slip, "form" for "from", four times.
+- **No environment traces.** No build path, user name, locale, time-zone name or regional software mirror; the
+  Go build information is removed. That removal was deliberate, so the absence argues nothing.
+
+### What this makes more likely
+
+That the operator, or at least the person who built and packed the second stage and registered the domains,
+lives by a clock between UTC+5 and UTC+8, most likely UTC+8. The English slip fits someone for whom English is not
+a first language; it fits many languages equally.
+
+### What fits the opposite
+
+- A machine's time zone is a setting. It can be chosen on purpose, inherited from a rented server or a ready-made
+  system image, or kept by a laptop that travels.
+- 14 events are few, they mix kinds of action, and a registrar's or Cloudflare's time is when its system logged
+  the step. A careful operator can schedule steps for any hour.
+- A false trail would look exactly like this. Nothing we hold can tell a real setting from a planted one.
+
+### What it does not tell us
+
+**Who the operator is.** We make no claim about it. UTC+8 alone is kept by 13 countries and territories:
+mainland China, Hong Kong, Macau, Taiwan, Singapore, Malaysia, Brunei, the Philippines, central Indonesia,
+Mongolia, the Irkutsk region of Russia, Western Australia and an Antarctic station (the IANA time-zone database,
+release 2026f). The zones from UTC+5 to UTC+7, half-hour zones included, add 26 more countries and territories in
+that database, among them Pakistan, India, Bangladesh, Myanmar, Thailand, Vietnam, Kazakhstan and parts of Russia
+and Indonesia. GL.iNet, whose routers were attacked, lists its headquarters in Shenzhen and a company in Hong
+Kong, both on UTC+8, and a company in the United States (its own site, read 1 December 2026). Sharing a time
+zone with the operator is not evidence of a link, and we have no evidence of one.
+
+### What would settle it
+
+The operator's servers or hosting records (from Cloudflare, the registrars or a hosting provider), payment
+records for the domains, or a sample built without the obfuscation. Debug information left in any program would
+show build paths and names.
+
+---
+
 ## How this page is kept
 
 An inference is removed or rewritten when a fact settles it, with a dated note saying which fact.
