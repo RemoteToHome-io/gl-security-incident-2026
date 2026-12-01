@@ -1,36 +1,55 @@
-# The older backdoor: the second stage (`ujaild`)
+# The older backdoor: the second stage (`ujaild`, `dropbeard`, `nftd`, `mwan3rtmond`)
 
-This page describes the second stage of the older GL.iNet router backdoor — the program the loader
-downloads and runs in memory. It is written for two readers: a router owner who wants to know what
-it means, and a researcher who wants enough detail to find the same thing on their own sample.
+This page describes the second stage of the older GL.iNet router backdoor: the program the loader
+downloads and runs from memory. It exists in four versions, one per CPU type, and in two builds, A and
+B: eight programs in all.
 
-All of this comes from static analysis only. No sample was ever run, and nothing was downloaded from
-any address in the malware. We examined the program files and the saved process memory from routers
-we manage or own, then removed the malware from them.
+| Name | CPU type (`arch` / `endian`, as the loader reports it) |
+|---|---|
+| `ujaild` | `aarch64` / little (64-bit ARM) |
+| `dropbeard` | `mips` / little |
+| `nftd` | `mips` / big |
+| `mwan3rtmond` | `armv7l` / little (32-bit ARM) |
 
-*Added 29 November 2026:* this is still true of the analysis on this page. Separately, on 29
-November we ran the loader on a lab router of ours. From that router we sent a check-in by hand,
-received the download instruction, and fetched this program from the operator's server. The
-file is build A, byte for byte. We did not run it
-([the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026)).
+All eight carry the same markers (see "Detection"), and their code does the same things: we read one
+in full and matched the other seven to it by structure ("What the code does").
 
-*Added 30 November 2026:* on 30 November it ran on a lab router of ours, checked in, and was
-answered "wait" every time. The server also holds three other second-stage programs for other CPU
-types, named `dropbeard`, `nftd` and `mwan3rtmond`; this page covers only `ujaild`
-([the loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)).
+The page is written for two readers: a router owner who wants to know what it means, and a
+researcher who wants enough detail to find the same thing on their own sample.
+
+What we know comes from three sources:
+
+- **The routers we manage or own.** We took the program file and the saved process memory from 49
+  infected routers, read them without running them, and then removed the malware. Every one of them
+  ran `ujaild`; we have not seen the other three names on a router.
+- **A lab router of ours.** On 29 November we ran the loader on it and fetched `ujaild` from the
+  operator's server; it is build A, byte for byte
+  ([the loader page, section 13](older-backdoor-loader.md#13-observed-live-29-november-2026)). On 30
+  November `ujaild` ran on it, checked in, and was answered "wait" every time; the other six programs
+  were fetched from the operator's servers that day, decrypted and hashed, not run
+  ([section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)).
+- **The code of all eight**, read on 1 December without running it ("What the code does").
+
+*Rewritten 1 December 2026:* this opening first described `ujaild` alone, from static analysis
+only. Notes dated 29 and 30 November then added the lab run and said the page covered only
+`ujaild`. The earlier text is in the page's history.
 
 ## In short, for an owner
 
-The loader on an infected router fetches a second program, starts it under the name
-`/usr/sbin/ujaild`, and immediately deletes the file — so the program runs from memory and leaves
-nothing on disk to find. On start it reads the router's GL identity (model, serial and MAC address,
-firmware version) and "checks in" over an encrypted web connection to a fixed server, then waits for
-orders.
+The loader on an infected router reports the router's CPU type, and the operator's server sends
+the matching program. The loader starts it under the name `/usr/sbin/ujaild` and immediately deletes
+the file, so the program runs from memory and leaves nothing on disk to find. *Added 1 December
+2026:* on a router with another CPU type, the loader's code would start it as `/usr/sbin/dropbeard`,
+`/usr/sbin/nftd` or `/usr/sbin/mwan3rtmond` instead; we have not seen these on a router.
+
+On start it reads the router's GL identity (model, serial and MAC address, firmware version) and
+"checks in" over an encrypted web connection to a fixed server, then waits for orders.
 
 Once it is running, whoever controls that server can run any command on the router, write any file
 to it, or drop a file and run it — and can turn the router into a **doorway into the home or office
 network behind it** (a proxy the operator can send traffic through). Anything the router can reach,
-they can reach.
+they can reach. *Added 1 December 2026:* the same task also gives them an interactive shell on
+the router ("What the code does").
 
 On the routers whose memory we captured, the program had **only ever checked in** — we found no
 command and no proxying in the memory of any of them at the time we captured it. The infections are
@@ -40,7 +59,7 @@ If you run a GL.iNet router, the detection section at the end lists exactly what
 
 ## The samples
 
-We recovered the program from 49 routers. There are two builds:
+We recovered `ujaild`, the 64-bit ARM version, from 49 routers. There are two builds:
 
 | Build | SHA-256 | Size (bytes) | Routers |
 |---|---|---|---|
@@ -63,7 +82,8 @@ our hashing confirms it and adds the second, smaller build B.
 *Added 30 November 2026:* builds A and B are each a set of four programs, one per CPU type, and
 this page covers the 64-bit ARM one of each. The other six (`dropbeard`, `nftd`, `mwan3rtmond`
 in each build) were fetched from the operator's servers on 30 November, decrypted and hashed,
-not run. All eight hold the markers under "Detection" below. Hashes:
+not run. All eight hold the markers under "Detection" below. *Updated 1 December 2026:* the
+reading of the code ("What the code does") covers all eight. Hashes:
 
 | Build | `arch` / `endian` | Name | Size (bytes) | SHA-256 of the program |
 |---|---|---|---|---|

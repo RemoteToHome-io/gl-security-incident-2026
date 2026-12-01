@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-01 08:28 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-01 09:07 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -517,7 +517,7 @@ Full list with sources and evidence in [docs/findings.md](docs/findings.md). The
 | The only thing we could recover that was typed into a remote shell is the same folder check, by hand, in 36 of 106 shell images; where the answer was still in memory the folder was not there | Verified by us |
 | The attack on routers and the KVM implant used the same server: one router was sent a command, through GL.iNet's cloud, that calls `http://66.245.219.252:8899/wake?m=KK_<id>`, the server, port and path of the KVM implant's own report | Verified by us on one router; the KVM side is reported by forum users; see [docs/gl-helper-implant.md](docs/gl-helper-implant.md) |
 | A separate, older backdoor is installed and running on 49 routers we manage (GL-MT2500, GL-MT3000, GL-MT6000, GL-AX1800 and GL-AXT1800; firmware 4.7.0 to 4.11.0), with file dates from September 2025 to May 2026. *Updated 27 November 2026: 51 routers, after two more were found running it on 26 November.* It was installed in batches on routers in unrelated networks, almost none of which has a public address. It starts at every boot and adds itself to the list of files kept across upgrades | Verified by us; first reported by forum users |
-| That backdoor's loader was built once per router, reports the router's serial number, addresses, model and firmware to its servers every three days, and fetches a second stage that can run any command, write any file and open a proxy into the network behind the router. On 47 routers the second stage had been checking in for up to six months and no task was in its memory when we captured it | Verified by us from 49 copies of each and 47 memory images of each; see [the loader](docs/older-backdoor-loader.md) and [the second stage](docs/older-backdoor-second-stage.md) |
+| That backdoor's loader was built once per router, reports the router's serial number, addresses, model and firmware to its servers every three days, and fetches a second stage that can run any command, write any file and open a proxy into the network behind the router (*added 1 December 2026:* and an interactive shell on it). On 47 routers the second stage had been checking in for up to six months and no task was in its memory when we captured it | Verified by us from 49 copies of each and 47 memory images of each; see [the loader](docs/older-backdoor-loader.md) and [the second stage](docs/older-backdoor-second-stage.md) |
 | The fixed firmware's clean-up removes the two start-up routes it names and nothing else: on a test router, other start-up entries placed in kept settings survived an upgrade with settings kept and ran. *Added 25 November:* tested on the first round (4.11.1); the second round's script removes more and has not been tested | Verified by us on a GL-MT3000; see [Fixed firmware](#fixed-firmware) |
 | GL.iNet's published indicator, a `crond -i /tmp/.log` process, was not running on any router we checked, including all of the above | Verified by us |
 | The shells connected to `170.39.226.219`, a rented server in a range registered to a US hosting company, which the registry places at a site in New Jersey; no customer is named in the registry. We reported it to the provider on 21 November 2026; the provider replied the same day that it has suspended the server, notified its customer and preserved the data. On 22 November the address did not answer from any of 20 outside test points | Verified by us from public registries; see [docs/attacker-infrastructure.md](docs/attacker-infrastructure.md) |
@@ -1355,8 +1355,9 @@ again by hand):
   the string hiding, every command it builds, what it sends, what its servers answered, and a
   decoder ([tools/ulogd-decode](tools/ulogd-decode)) to run on your own sample
 - [docs/older-backdoor-second-stage.md](docs/older-backdoor-second-stage.md): the second stage
-  (`ujaild`): what it can do, its servers and how they are hidden, what 47 memory images show,
-  and detection rules ([tools/ujaild](tools/ujaild))
+  (`ujaild`, and `dropbeard`, `nftd` and `mwan3rtmond` for other CPU types): what it can do, its
+  servers and how they are hidden, what 47 memory images show, and detection rules
+  ([tools/ujaild](tools/ujaild))
 - [docs/open-weaknesses.md](docs/open-weaknesses.md): what the fixed firmware does not close: the
   other commands the cloud channel accepts, the remote terminal, a lead in the fixed handler, a
   flaw in a DDNS helper, and what would close them
