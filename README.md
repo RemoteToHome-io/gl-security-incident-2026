@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-01 09:07 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-01 09:16 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -24,8 +24,53 @@ partner supporting our common customers.
 [if you find something](#if-you-find-something) ·
 [fixed firmware](#fixed-firmware) ·
 [what GL.iNet has said](#what-glinet-has-said) ·
+[the attackers' servers](#what-we-have-decoded-of-the-attackers-servers) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+## What we have decoded of the attackers' servers
+
+*Added 1 December 2026.* We ran the older backdoor on a lab router of ours, under the identity of
+an infected router we had cleaned, and talked to its servers in their own protocol. What we now
+know about the operation's server side:
+
+- **Six domains, eight server names, two groups, still serving malware on 30 November.** All six
+  domains were registered between 4 July and 8 December 2025, at three registrars, and all sit
+  behind Cloudflare. On 30 November all five download names answered the backdoor's beacon with
+  a download instruction, and both check-in servers we called answered
+  ([the names and dates](docs/attacker-infrastructure.md#servers-of-the-older-backdoor) ·
+  [status](docs/takedown.md#update-30-november-2026)).
+- **We got the server to hand over its whole stock.** Sending the backdoor's own beacon, changed
+  only in the CPU type and byte order it reports, got a different second-stage program for each
+  of four CPU types, from both groups: eight programs, all fetched, decrypted, hashed and
+  published. When we found them, three of the four names (`dropbeard`, `nftd`, `mwan3rtmond`)
+  were in no clean-up we had read
+  ([finding R-53](docs/findings.md) ·
+  [the hashes](docs/older-backdoor-second-stage.md#the-samples)).
+- **What the server checks before it hands out malware:** the infected router's identifier, its
+  MAC address, its model and its CPU type must match its record. Each download token works once
+  and is refused 20 to 34 seconds after it is issued
+  ([finding R-55](docs/findings.md) ·
+  [loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)).
+- **What answers behind Cloudflare:** nginx (versions 1.29.0 and 1.31.1 on the two groups),
+  passing exactly three paths, `/v1/gl/access`, `/v1/gl/download` and `/v1/gl/instance`, to one
+  small program [inference: written in Go]
+  ([what the servers are](docs/attacker-infrastructure.md#what-the-servers-are-seen-through-their-own-protocol-30-november-2026) ·
+  [inference 6](docs/inferences.md)).
+- **The server's own numbers date every infection.** The number it gives each router is a time
+  stamp. On the 51 routers we cleaned it dates the registrations from 15 September 2025 to
+  24 May 2026, and on 38 of the 40 with a known install time it lands 3 to 17 seconds after the
+  backdoor's files were written. It also registers any device that checks in, so its list is not
+  a count of infected routers ([finding R-59](docs/findings.md)).
+- **Its programs do not check the server's certificate.** Neither stage does, and the second
+  stage's check-in has no signature, so anyone who can answer its HTTPS request can give it tasks ([finding R-61](docs/findings.md)).
+- **Fingerprints to search your logs for:** the second stage's TLS client fingerprint, JA3
+  `20b279993ae2e137e62b9647c6d768fb` and JA4 `t13d131100_f57a46bbacb6_ab7e3b40a677`
+  ([detection](docs/older-backdoor-second-stage.md#detection)).
+- **The operator's clock** [inference]: both builds were packed on a machine set to UTC+8, and the
+  hand-made set-up steps fall in waking hours only between UTC+5 and UTC+8. We make no claim
+  about who the operator is ([inference 7](docs/inferences.md)).
+- **Not found:** the address of the server behind Cloudflare.
 
 > **New, 1 December 2026: what the second stage's code does.** We read all eight programs as code
 > (nothing run).
