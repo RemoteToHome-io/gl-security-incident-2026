@@ -146,6 +146,11 @@ data, which it reports at check-in as `BuildVersion`:
 that the `adguardns` names were registered on 8 December 2025 — the same date as build A's stamp.
 (*Added 25 November 2026:* we have since read that date in the registries ourselves, finding A-10.)
 Treat it as a reading, not a fact: what is certain is that build A's stamp is the higher of the two.
+*Updated 1 December 2026:* the ZIP archives the server serves now confirm this reading to the hour.
+Each program file's last-written time, in the archive's local time, is 15 October 2025 10:16 to 10:17
+for build B and 8 December 2025 21:47 to 21:49 for build A, eight hours ahead of UTC, and each stamp
+is that date and hour ([loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026);
+finding R-62).
 
 Note that the stamp order does not match what the memory shows: build A (higher stamp) has the
 long check-in histories, while on the seven routers with build B the program had started only

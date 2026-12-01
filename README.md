@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-01 09:16 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-01 09:48 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -70,7 +70,14 @@ know about the operation's server side:
 - **The operator's clock** [inference]: both builds were packed on a machine set to UTC+8, and the
   hand-made set-up steps fall in waking hours only between UTC+5 and UTC+8. We make no claim
   about who the operator is ([inference 7](docs/inferences.md)).
-- **Not found:** the address of the server behind Cloudflare.
+- **How the second stage was built** [inference]: in each build the four programs were written 21 to
+  24 seconds apart, in the same order both times, which is what a build script produces; the archives
+  carry user 501 and group 20, the numbers a Mac gives its first account. Linux can be set up the
+  same way, so this points to a Mac without proving one
+  ([finding R-62](docs/findings.md) · [inference 8](docs/inferences.md)).
+- **Not found:** the address of the server behind Cloudflare. Cloudflare's own fetch time from it is 203 to
+  262 ms for a simple answer and about 295 ms when the server registers a router; that does not place it
+  ([finding R-63](docs/findings.md)).
 
 > **New, 1 December 2026: what the second stage's code does.** We read all eight programs as code
 > (nothing run).

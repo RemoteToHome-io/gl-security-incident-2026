@@ -219,6 +219,24 @@ and after pauses. That mixes distance with the server's own work, so it does not
 server. The Cloudflare sites that answered us were the ones near our lab server, which says
 nothing about the operator's.
 
+*Added 1 December 2026:* the same figure, by kind of answer, over 25 readings on 30 November and
+1 December (Cloudflare's `Server-Timing` header, `cfOrigin`, on the check-in path of the two
+`adguardns` names; the header is absent from beacon and download answers and from
+`up.adsanalypro.com`):
+
+| Answer | Readings | Cloudflare's fetch from the server (`cfOrigin`) |
+|---|---|---|
+| A first check-in, which the server registers (48 bytes) | 21 | 271 to 357 ms, median 295 |
+| A later check-in it only looks up (15 bytes) | 3 | 203, 205 and 262 ms |
+| A refusal (HTTP 400) | 1 | 249 ms |
+
+A registration costs about 80 to 90 ms more than a look-up, which is the server's own work
+[inference]. The lowest figure, 203 ms, is the most that the network between Cloudflare and the
+server can account for [inference]. It still does not place the server: the header does not say which
+Cloudflare site made the fetch, or whether Cloudflare reused a connection or opened a new one, and
+those change what 203 ms means. Within bursts of five requests 2 seconds apart, and after pauses of
+60 and 300 seconds, the figures stayed level.
+
 **The two groups behave as two records.** Group 2's loader names serve an older `ujaild` file
 (2,871,712 bytes, last modified 7 November 2025; group 1's is from 9 December 2025). Group 2's
 check-in back end, `up.adsanalypro.com`, gave the same identity a different instance number and a

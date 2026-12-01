@@ -404,7 +404,10 @@ fit waking life only between UTC+5 and UTC+8; nothing else in what we hold point
 
 - **The packing machine's clock.** Both builds, eight weeks apart, were packed on a machine whose local time
   was 8 hours ahead of UTC, and the build number inside each program follows that local clock. So UTC+8 was
-  that machine's working setting, not a one-off of the packing step.
+  that machine's working setting, not a one-off of the packing step. *Corrected 1 December 2026:* the times
+  in the ZIP are when each program file was last written, not when it was packed. We tested Info-ZIP `zip`
+  3.0: it stores the file's own time and writes its local-time copy with the zipping machine's time-zone
+  setting. So the +8 is the zipping machine's setting, and the times date the builds (inference 8).
 - **The hours of the hand-made steps.** The 14 set-up steps whose times are recorded by others (domain
   registrations, first Cloudflare certificates, packing) fall between 02:00 and 15:59 UTC. Placed in any time
   zone from UTC-12 to UTC+14, they all land between 07:00 and 23:59 local only at UTC+5, +6, +7 and +8. At UTC+8
@@ -414,6 +417,16 @@ fit waking life only between UTC+5 and UTC+8; nothing else in what we hold point
   (finding R-59) fall in 35 separate batches spread over the whole day, nine of them between midnight and
   07:00 at UTC+8, and about half on a Saturday or Sunday. That looks automated, so it says little about anyone's
   working hours.
+- **The hand-made steps fall on weekdays.** *Added 1 December 2026.* The set-up steps above, with the two
+  times the program files were written on the servers (Friday 7 November 2025 12:26 and Tuesday 9 December
+  10:26 at UTC+8), fall on seven different days, all Monday to Friday at every offset from UTC+5 to UTC+8.
+  That fits a working week. Seven days is few: seven days picked at random would all be weekdays about one
+  time in ten.
+- **The servers keep no office hours, and the routers' timing is their own.** *Added 1 December 2026.* Our lab
+  run sent beacons at 14 different hours of the day and check-ins at 6, and the answers never changed with
+  the hour. Every interval the backdoor keeps (5 minutes, 2, 12, 24 and 72 hours) counts from its own start,
+  so the time of a check-in seen in the field reflects when that router last started, not when anyone was at
+  work (finding R-63).
 - **No language other than English.** None of the authors' own text in any other language is in the eight
   programs or the loader. The loader's English has one slip, "form" for "from", four times.
 - **No environment traces.** No build path, user name, locale, time-zone name or regional software mirror; the
@@ -449,6 +462,68 @@ zone with the operator is not evidence of a link, and we have no evidence of one
 The operator's servers or hosting records (from Cloudflare, the registrars or a hosting provider), payment
 records for the domains, or a sample built without the obfuscation. Debug information left in any program would
 show build paths and names.
+
+---
+
+## Inference 8. The second stage was built by a script, one CPU type after another, and zipped on a Mac
+
+*Added 1 December 2026.* Facts: findings R-60 and R-62, and the loader page,
+[section 14](older-backdoor-loader.md#14-observed-live-30-november-2026).
+
+**In one sentence:** the eight programs came out of a build run that did one CPU type after another at a
+steady pace, and the archives were made under the user and group numbers a Mac gives its first account; none
+of this says who or where.
+
+### The facts it rests on
+
+- **A build ladder.** Each ZIP stores the time its program file was last written. In each build the four
+  files were written 21 to 24 seconds apart, in the same order both times, eight weeks apart:
+
+  | Order | Name | CPU type | Build B, 15 October 2025 (UTC) | Build A, 8 December 2025 (UTC) |
+  |---|---|---|---|---|
+  | 1 | `dropbeard` | MIPS, little-endian | 02:16:38 | 13:47:56 |
+  | 2 | `nftd` | MIPS, big-endian | 02:17:00 | 13:48:19 |
+  | 3 | `mwan3rtmond` | 32-bit ARM | 02:17:23 | 13:48:40 |
+  | 4 | `ujaild` | 64-bit ARM | 02:17:46 | 13:49:04 |
+
+  At UTC+8 these are 10:16 to 10:17 on a Wednesday and 21:47 to 21:49 on a Monday.
+- **What those times are.** We tested Info-ZIP `zip` 3.0 on a file with a set date: it stores the file's own
+  last-written time, not the time of zipping, and writes the local-time copy with the zipping machine's
+  time-zone setting.
+- **The archive format.** All eight archives say "made by" a Unix-type system with zip version 3.0, carry
+  the `UT` (time in UTC) and `ux` (Unix owner) extra fields, and give mode 755. An archive we made with the
+  stock `zip` (Info-ZIP 3.0) on Ubuntu 24.04 has the same layout, so the format alone fits Linux as well as
+  macOS.
+- **The owner: user 501, group 20,** in all eight. On a Mac the first account created gets user 501, and
+  since Mac OS X 10.5 every user's primary group is `staff`, number 20. We found no Apple document that
+  states these numbers; third-party and community sources do
+  ([Eclectic Light, owners and groups](https://eclecticlight.co/2018/03/22/owners-and-groups-in-the-finder-and-command-line/),
+  [Apple Community](https://discussions.apple.com/thread/1287503), read 1 December 2026). On the Ubuntu 24.04
+  system we tested, ordinary accounts start at 1000, there is no user 501, and group 20 is `dialout`.
+
+### What this makes more likely
+
+- That the builds were run by a script: four builds in a fixed order at a steady pace of about 22 seconds,
+  the same eight weeks later, is what a build loop produces.
+- That the archives were made on a Mac, under its first user account, with the clock set to UTC+8
+  (inference 7). Go builds Linux programs for any CPU type from a Mac, so nothing in the programs argues
+  against it.
+
+### What fits the opposite
+
+- Any system can be given a user 501 in group 20.
+- Files copied or unpacked from a Mac onto another system, or built in a container that keeps the host's
+  user numbers, can carry 501 and 20 [untested].
+- A false trail would look the same, and nothing we hold can tell a real setting from a planted one.
+
+### What it does not tell us
+
+Who built the programs, or where. Macs are used everywhere, and a script can be run by anyone who has it.
+
+### What would settle it
+
+A sample with its Go build information left in (it records the build settings), the build machine itself,
+or more archives from the same source to compare.
 
 ---
 
