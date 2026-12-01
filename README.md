@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-11-30 22:02 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-01 03:57 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -26,6 +26,19 @@ partner supporting our common customers.
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 1 December 2026: the operator's own server dates each infection, and the dates match ours.**
+>
+> - The number the operator's check-in server gives each infected router is a time stamp: the moment
+>   the server first registered that router. We worked out the format in the lab run of 30 November
+>   and read the numbers out of the second stage's memory saved on 51 routers we cleaned.
+> - On 38 of the 40 with a dated install, the server registered the router 3 to 17 seconds after the
+>   backdoor's files were written there. That confirms our install dates from a clock the routers do
+>   not control. On the other 2 the gap is about four hours.
+> - 11 routers with no usable install time now have a date. Across all 51, the registrations run
+>   from 15 September 2025 to 24 May 2026.
+> - Anyone holding a check-in from an infected router can date it the same way; the format is in
+>   [finding R-59](docs/findings.md). We publish no instance number.
 
 > **New, 30 November 2026: the older backdoor's second stage comes under four names, not one,
 > and any call of its start-up script starts it again.**
@@ -746,7 +759,11 @@ weekly backups show the files absent in one backup and present in the next, matc
 times ([post 31](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/31)). Admon notes that the attacker in this incident sets file times to blend in
 ([post 26](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/26)). The KVM implant's installer has an option that does exactly that
 ([docs/gl-helper-implant.md](docs/gl-helper-implant.md)); nothing in this backdoor's loader or
-second stage does. Treat the dates as probably right, not proven.
+second stage does. Treat the dates as probably right, not proven. *Added 1 December 2026:* an
+independent clock now agrees. The operator's check-in server stamps each router with the time it
+first registered it (finding R-59). On 38 of our 40 routers with a dated install, that server time
+is 3 to 17 seconds after the backdoor's file time on the router; on the other 2 it is about four
+hours after. So on those 38 the router's own clock and file dates were right.
 
 **What we do not know.** How it was installed (see the technical breakdown for the batches and
 dates). What rewrites the VPN server settings file at install time: neither the loader nor the

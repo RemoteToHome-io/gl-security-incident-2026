@@ -764,6 +764,9 @@ functions. The shell runs them whenever the script is read, whatever it was aske
   offers no ALPN and sends `User-Agent: Go-http-client/1.1`. The body is 276 bytes. The answer,
   48 bytes, holds an instance number and `Sleep` 43200 (12 hours).
 - The same identity got the same instance number every time, over ten runs of the whole chain.
+  *Added 1 December 2026:* the number is a time stamp of when the server first registered that
+  identity (finding R-59). The server also registered three made-up devices we sent first check-ins
+  for, so its list of instances is not a count of infected routers.
   A later check-in gets `Sleep` 43200 alone. In two days the server sent no task, no address, no
   file and no order to stop.
 - **Neither stage checks the server's certificate.** The loader calls `curl -k` (section 6). The
