@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-01 05:50 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-01 07:16 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -26,6 +26,20 @@ partner supporting our common customers.
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 1 December 2026: what the second stage's code does.** We read all eight programs as code
+> (nothing run).
+>
+> - **The forward task gives the operator an interactive shell on the router**, as well as a SOCKS5
+>   proxy into the network behind it, both over a WebSocket the router opens.
+> - **The `Exit` field does nothing.** The program never stops on an answer from its server; only killing
+>   its process ends it, so the clean-up order on the loader page matters.
+> - **Its check-in has no real protection:** RC4 under a key it derives itself, no certificate check, no
+>   signature. Anyone who can answer its HTTPS request can give it tasks.
+> - Task numbers 6, 7, 8 and 100; built with Go 1.25; our YARA file rule now confirmed with `yara`
+>   itself on all eight programs.
+> [What the code does](docs/older-backdoor-second-stage.md#what-the-code-does-the-disassembly-1-december-2026) ·
+> [finding R-61](docs/findings.md)
 
 > **New, 1 December 2026: the operator's own server dates each infection, and the dates match ours.**
 >
@@ -687,7 +701,9 @@ of 47 running copies; full page:
   have the larger loader.
 - It takes four kinds of task from its server: run a program, write a file, write a file and
   run it, and forward traffic (a SOCKS5 proxy into the network behind the router). It can also
-  be told to exit. acs first noticed the proxy library names in it ([post 2](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/2)).
+  be told to exit. *Corrected 1 December 2026:* the exit flag is read but never acted on, and the
+  forward task also opens an interactive shell on the router
+  ([second-stage page](docs/older-backdoor-second-stage.md#what-the-code-does-the-disassembly-1-december-2026)). acs first noticed the proxy library names in it ([post 2](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/2)).
 - It holds no code of its own for VPN settings, passwords, SSH keys or the firewall. With "run
   a program" its operator does not need any.
 - Its server addresses are stored encrypted in the file. Decrypted:

@@ -93,7 +93,8 @@ of each build):
   its build seed. Both builds carry the **same** magic, which means (Inferred) they were obfuscated
   with the same seed or in the same build environment.
 - Both contain a `.go.fipsinfo` section, which only appears in programs built with Go 1.24 or later
-  (Inferred lower bound; the exact version is Not determined, because garble blanked it).
+  (Inferred lower bound; the exact version is Not determined, because garble blanked it). *Updated 1 December
+  2026:* Go 1.25, from the runtime packages present ("What the code does" below).
 - No separate packer (no UPX or similar); garble is the only obfuscation.
 
 The two builds differ only in a few things: the server they contact (below), a build stamp, how
@@ -150,7 +151,8 @@ recovered names on build A), are:
 The check-in itself is a structure called `InstanceReq`, which carries a `Forwarding` on/off flag, a
 `Sleep` interval, and the result of any finished task. The server's reply, `InstanceRsp`, carries an
 assigned `InstanceID`, the next `Sleep` interval, the next task, and an `Exit` flag that tells the
-program to shut down. Two plain error strings in the program, `` unknown message type `%c` `` and
+program to shut down. *Corrected 1 December 2026:* the program reads the `Exit` flag but never acts on
+it (see "What the code does" below). Two plain error strings in the program, `` unknown message type `%c` `` and
 `unknown op: %v`, confirm this message-type and command-number design.
 
 Each capability below is marked **Present** (the code or data structure for it is there),
@@ -166,8 +168,8 @@ the feature is used; we keep that distinction.
 | Proxy / network pivot (SOCKS5) | **Present** (capability); **not seen used** | `TaskForwardReq` structure + `Forwarding` flag; the `yamux` stream-multiplexing library and the SOCKS5 handshake string `socks5 want cmd` are built in. See note below |
 | Transport | **Present**: HTTPS over HTTP/2. *Corrected 30 November 2026:* HTTPS over HTTP/1.1; the client offers no ALPN | the `crypto/tls` and HTTP/2 libraries are built in; the server URL is `https://…/v1/gl/instance`. The check-in we intercepted on 30 November used HTTP/1.1 with `User-Agent: Go-http-client/1.1` ([loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)) |
 | QUIC | **Not found** | no QUIC library; terms searched: `quic-go`, `quic` |
-| WebSocket as the channel | **Unclear** | the word `websocket` appears but with no WebSocket library and no sign it is the server channel |
-| Self-update inside this stage | **Unclear** | no updater code; the `Exit` flag stops the program and the loader re-downloads it, which has the same effect |
+| WebSocket as the channel | **Unclear**. *Corrected 1 December 2026:* **Present**, as the forward channel (not the check-in) | the word `websocket` appears but with no WebSocket library and no sign it is the server channel. The disassembly shows a WebSocket client used for the forward task; see "What the code does" below |
+| Self-update inside this stage | **Unclear** | no updater code; the `Exit` flag stops the program and the loader re-downloads it, which has the same effect. *Corrected 1 December 2026:* the `Exit` flag stops nothing; a new copy replaces it when the loader restarts it, or a task can do so |
 | Change VPN config (WireGuard / `wg` / UCI) | **Not found** | terms searched: `wireguard`, `wg0`, `wg `, `uci`, `/etc/config` — the few stray matches are coincidental fragments inside unrelated text |
 | Read `/etc/shadow`, steal SSH keys | **Not found** | terms searched: `/etc/shadow`, `authorized_keys`, `.ssh`, `dropbear`, `ssh-` |
 | Change the firewall | **Not found** | terms searched: `iptables`, `nftables`, `nft` |
@@ -185,7 +187,78 @@ into the network behind the router, reachable by the operator. A forum user repo
 our reading confirms them and ties them to the `TaskForwardReq` structure and the `Forwarding` flag.
 
 So beyond run-command, write-file, drop-and-run and the proxy, there is no router-specific logic in
-this program. Anything more is done by the operator through the generic run-command task.
+this program. *Added 1 December 2026:* the forward task also opens an interactive shell on the router
+("What the code does" below). Anything more is done by the operator through the generic run-command task.
+
+## What the code does: the disassembly (1 December 2026)
+
+*Added 1 December 2026.* We read all eight programs (four CPU types, builds A and B) as code, not only as
+strings: their machine code with `objdump`, a decompiler (Ghidra 12.2), and Go function and type names
+recovered with GoReSym. Nothing was run. Each step was read instruction by instruction in the 64-bit ARM
+program of build A; in the other seven we checked that the same functions are there in the same order and
+make the same calls and tests. A separate review session checked the main claims against the samples; four
+of ten needed narrowing, and the text below is the narrowed version.
+
+**The check-in is encrypted with RC4, under a key the program derives at run time.** The key is not stored as
+a separate value: the program builds it when it runs. A fresh RC4 is started
+for each message, in both directions, which is why the lab saw one fixed sequence of bytes (the
+[loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)). We checked the key
+against the sequence the lab recovered: it reproduces all three published hashes, and near misses do not.
+There is no message authentication or signature. *We do not print the key while our lab run continues;
+anyone who reads the program can derive it.*
+
+**It does not check the server's certificate.** The program builds its TLS settings with one flag switched on,
+at the position of Go's `InsecureSkipVerify` [inference, strong: the field layout matches Go's TLS settings
+type]. That is the code behind the lab's result that it accepted an interceptor's certificate. The forward
+channel below does the same.
+
+**So anyone who can answer its HTTPS request can give it tasks.** Nothing in the reply path checks who sent
+the answer: no certificate check, no signature, no comparison of the instance number (a new one in an
+answer even replaces the program's own).
+
+**The tasks, by number.** The answer carries a task number and the task's details:
+
+| Task number | What the program does |
+|---|---|
+| 6 | runs a program with the given arguments, environment and working folder, in a new process group [inference, strong: from the layout of Go's process settings]; returns at once with its process number, or, with a time limit, waits, captures its output and on timeout kills it (`AutoKill`) |
+| 7 | writes data into a file at a given position, base64-decoded if marked; the file is opened without truncating, so it can patch bytes inside an existing file |
+| 8 | writes a file as in 7, then runs it as in 6 |
+| 100 (with task id 0) | starts or stops forwarding (below) |
+| any other | answers `unknown op: %v` |
+
+**`Exit` does nothing.** The answer has an `Exit` field, and the program reads it into memory, but no code
+ever acts on it. Its main loop has no way out. It stops only when its process is killed: by the loader
+restarting it, by a router restart, or by a task that runs a command to kill it.
+
+**Forwarding is a WebSocket, and it carries two kinds of stream.** For task 100 the program opens a WebSocket
+to the address in the task (with the task's user-agent and no certificate check), runs the `yamux`
+multiplexer over it, and lets the operator's side open streams. Each stream starts with a type byte:
+- **`S`: a SOCKS5 proxy** into the network behind the router, set up with two values from the stream
+  [inference: a user name and password for that proxy].
+- **`P`: an interactive shell on a pseudo-terminal** on the router. The stream names the program to start;
+  keyboard input arrives with the character `1` in front, a window-size change with `3`. These are the
+  message codes of GoTTY, an open-source web-terminal project [inference: the operator's console speaks
+  GoTTY's protocol or a copy of it].
+
+So the forward task gives the operator an interactive shell on the router, with the backdoor's own rights
+[inference: root, since the router's start-up system starts it], as well as a proxy into its network.
+
+**Timing.** After a task that succeeded, it checks in again after one second to deliver the result; otherwise
+it waits `Sleep` seconds. When a check-in fails, build A moves to its next server address; build B, which has
+one, tries the same one again.
+
+**Toolchain.** All eight were built with Go 1.25: they contain a runtime package first added in Go 1.25
+(`internal/runtime/cgroup`) and another that Go 1.26 removed (`internal/runtime/strconv`). Go 1.25 was the
+newest major release when both builds were made (Go 1.25.0 in August 2025, Go 1.26.0 in February 2026).
+
+**Detection.** The YARA file rule in [`tools/ujaild/ujaild.yar`](../tools/ujaild/ujaild.yar) was run with
+`yara` 4.5.0 itself: it matches all eight programs and none of the loader, `gh`, BusyBox or `ls`. For hunting,
+these strings are in all eight and in neither of two unrelated programs we compared (`gh` and BusyBox), except
+where noted: `socks5 want cmd`, `failed to WebSocket dial`, `/dev/ptmx` (also in BusyBox), `__DAEMON_STAGE`
+and `github.com/google/uuid`. Each is common alone; together they are specific to this program.
+
+**Not yet read:** what the shell stream sends back, how the SOCKS5 credentials are checked, and the
+instruction-level details in the seven other programs.
 
 ## The embedded configuration, and how to decrypt it
 
@@ -362,7 +435,9 @@ Two YARA rules, one for a file on disk and one for process memory, are in
 [`tools/ujaild/ujaild.yar`](../tools/ujaild/ujaild.yar). We had no `yara` program at hand, so we
 checked the rules' conditions with our own byte search: the file rule matches both builds and
 not the loader or ordinary programs; the memory rule matches all 47 memory images. Please test
-them with `yara` itself before relying on them.
+them with `yara` itself before relying on them. *Updated 1 December 2026:* the file rule, as updated on
+30 November, was run with `yara` 4.5.0: it matches all eight programs and none of the loader, `gh`,
+BusyBox or `ls`. The memory rule has not been run under `yara`.
 
 *Updated 30 November 2026:* the file rule of 23 November required a 64-bit ARM file and a 64-bit
 Go header, so it missed the six other second-stage programs, although they hold every string it
@@ -383,7 +458,8 @@ images only.
 - The Go toolchain version, the meaning of the build stamps, the derivation of the two unique
   identifiers, and the command numbers used for each task are Not determined (no task was in
   memory on the routers we examined, so no command number was observed). *Corrected 25 November
-  2026: this said "no task was ever issued". We cannot show that; see the next point.*
+  2026: this said "no task was ever issued". We cannot show that; see the next point.* *Updated
+  1 December 2026:* the Go version (1.25) and the task numbers (6, 7, 8, 100) are now read from the code.
 - The memory limit above: absence of tasking in memory is not proof none was ever sent.
 
 ## Credits
