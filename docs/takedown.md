@@ -209,7 +209,7 @@ test sent the backdoor's own protocol and downloaded its second stage
 | 28 November 2026 | NameCheap (`abuse@namecheap.com`) | `adguardns.com`, `openwrt-project.org` | none yet |
 | 28 November 2026 | Name.com (`abuse@name.com`) | `adguardns.org`, `adxinsight.com`, `adsanalypro.com` | none yet |
 | 28 November 2026 | GoDaddy (`abuse@godaddy.com`) | `lede-openproject.org` | none yet |
-| 28 November 2026 | Cloudflare (web form) | eight reports, one per hostname | none yet |
+| 28 November 2026 | Cloudflare (web form) | eight reports, one per hostname | none yet. *Updated 2 December 2026:* answered on 2 December between 18:11 and 18:38 UTC; six answers say the reported URLs are "no longer accessible" or "no longer visible", two only acknowledge the report. See [the update of 2 December](#update-2-december-2026) |
 
 ## Update, 29 November 2026
 
@@ -285,6 +285,35 @@ older backdoor and was given the second stage again and again
 
 If you report these servers, you can say all of this.
 [What the servers are](attacker-infrastructure.md#what-the-servers-are-seen-through-their-own-protocol-30-november-2026).
+
+## Update, 2 December 2026
+
+### Cloudflare's answers do not show the servers are down
+
+Cloudflare answered our eight reports on 2 December 2026, between 18:11 and 18:38 UTC:
+
+| Report | Hostname | Cloudflare's answer |
+|---|---|---|
+| 1 | `cdn.adguardns.com` | "The URLs included in your report are no longer accessible" |
+| 2 | `up.adguardns.com` | "The reported content is no longer visible at the URLs included in your complaint" |
+| 3 | `cdn.adguardns.org` | no longer accessible (same wording as report 1) |
+| 4 | `up.adguardns.org` | no longer accessible |
+| 5 | `cdn.lede-openproject.org` | an acknowledgement only |
+| 6 | `cdn.adxinsight.com` | no longer accessible |
+| 7 | `cdn.openwrt-project.org` | an acknowledgement only |
+| 8 | `up.adsanalypro.com` | no longer accessible |
+
+These answers are about the URLs, not the servers. The program behind these names answers a plain
+request for any of its three paths with HTTP 404 and the text `404 page not found`; the backdoor
+uses a different kind of request (POST), and it is to that request that the servers answered with
+tasks and malware on 30 November (above, and
+[what the servers are](attacker-infrastructure.md#what-the-servers-are-seen-through-their-own-protocol-30-november-2026)).
+So a check that loads the reported URLs sees "not found" whether or not the servers are up
+[inference: Cloudflare's answers do not say how it checked]. None of the answers says that
+Cloudflare stopped serving a hostname.
+
+We have not checked the servers since 1 December. If you report them, say that a plain request gets
+a 404 by design and that the backdoor's own requests were answered on 30 November.
 
 ## Limits
 
