@@ -156,6 +156,21 @@ What it does: lists the folders `/etc/config/.gl` and `/etc/glinet/.cache` (used
 `50000`. It is run in the background and writes nothing to the device. It is a check for an implant;
 on every router where we recovered the output, the folder was absent.
 
+*Added 1 December 2026.* **The `<id>` is the router's own GoodCloud address.** On each of the 94
+routers whose saved cloud-client memory holds an `MKX<id>` tag (C1, C2 or C3), the memory holds
+exactly one GoodCloud topic address for the router, the twelve hexadecimal characters in its
+message topics, and the `MKX` id is that address every time. The same id with one added matches
+none of the 94. So each message was built for one router, with that router's address written into
+it, and the tags let a single listener on port `50000` tell which router each answer came from
+[inference: what the tags are for]. The sender needed that address anyway to reach the router's
+topic ([inference 5](inferences.md#inference-5-the-attacker-worked-from-a-list-of-real-router-addresses-and-the-list-left-out-410-and-411)).
+That address is the router's factory MAC address, `/proc/gl-hw-info/device_mac`: on the 91 of the 94
+routers where our checks recorded that file, it equals the `MKX` id every time, and the same id plus
+one matches none. The cloud client names that file in both builds we checked (GL-MT6000 4.9.0,
+GL-MT3000 4.11.1). On our lab GL-MT3000 the value comes from the factory flash area, which the
+firmware's upgrade scripts do not write, so a factory reset or a reinstall should leave it as it is
+[read in the scripts, not tested]. We do not know what `MKX` stands for. We publish no id (finding R-64).
+
 This probe reached far more than the seven routers first reported. The models and firmware, by
 router count:
 
