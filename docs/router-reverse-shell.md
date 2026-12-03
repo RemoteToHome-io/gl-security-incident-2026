@@ -108,6 +108,70 @@ ls -la /etc/mp_ip_mapping_info
 
 Lines like the ones at the top are a hit; so is any output from the second command. The third matters if the shell has already been killed: `/tmp/f` is the shell's named pipe (the line starts with `p`), and on ours it is still there after we killed the processes. It only goes away at a reboot. No output from the first three only means it is not running and has not run since the last boot. The fourth is the one check that still works after a restart: an empty file dated 20 November or later, on a router that does not use AstroWarp, means the handler ran there. It does not show what the message carried.
 
+## What the open shell exposed the router to (measured 3 December 2026)
+
+*Added 3 December 2026.* The shell above is a loop that keeps dialling one address and hands an
+interactive root shell to whatever answers, in plain text. We tested what that means on our own lab
+routers, using the attacker's loop exactly as recovered (line 32 above) with one change: it dialled
+a reserved test address (192.0.2.50) instead of the attacker's. Nothing was sent to the attacker's
+address. The results below come from packet captures we kept, counted by code, and from reads of
+the routers' own processes, routing and files.
+
+**1. Anyone whose equipment the connection passes through can take the shell.** A GL-MT3000
+(firmware 4.7.4) ran the loop behind a GL-AXT1800 (4.8.4) of ours, standing in for any router, box or
+filter on the path. With no rule on the GL-AXT1800, the loop's connection attempts went unanswered.
+With one redirect rule and one listener on it, the router's next attempt was answered by the
+GL-AXT1800 within a millisecond, and the listener's `id` command came back `uid=0(root)`. When the
+listener let go, the router dialled again 3.0 seconds later, and a second listener got the same root
+shell. Nothing in the loop checks who answers.
+
+**2. Anyone who can see the traffic can read it.** In the capture, the command typed into the shell
+and its answer are plain text. The same holds for the folder-check messages, which sent each
+router's listing and its factory MAC address to the attacker's port 50000 in plain text
+([attacker messages](attacker-messages.md), C1 to C3).
+
+**3. A VPN on the router did not keep the shell's connection inside the tunnel.** The shell is the
+router's own process, not a client's. We measured where a connection made by the router itself
+leaves, with a WireGuard client up and its kill switch on:
+
+| Router, firmware, VPN mode | `route_policy.global.service_policy_en` | Connection made by the router itself |
+|---|---|---|
+| GL-AXT1800, 4.8.4, policy mode | off | out of the WAN port, in clear (3 requests on the WAN, 0 in the tunnel) |
+| GL-MT3600BE, 4.9.0, Global mode | off | out of the uplink, in clear, and seen by the next router upstream |
+| GL-MT3600BE, 4.9.0, Global mode | on | in the cloud client's group: inside the tunnel only; as plain root: out of the uplink, in clear |
+
+- The cloud client's start-up script gives it a VPN group only when that setting is on (read in
+  `/etc/init.d/gl-cloud` and `/lib/functions/gl_util.sh` on both lab routers, and in the GL-MT6000 4.9.0
+  and GL-MT3000 4.11.1 firmware images). With the setting on, we
+  saw the running cloud client in that group, its own connection to the cloud inside the tunnel, and
+  a child of another GL service in that group keep it. The command handler the attack used is part of
+  the cloud client's own program [read from the text in its compiled code; not run]. So a shell started
+  through it would carry the cloud client's group [inference: no command was run through the handler].
+- With the setting off, which is how both our lab routers were set, the router's own connections
+  left outside the tunnel in both VPN modes. We do not know whether off is the factory default.
+- On a router you manage: `uci get route_policy.global.service_policy_en`. `0`, or no value, means a
+  shell started by the cloud client would have dialled out on the raw WAN, VPN or not.
+
+**4. The routers kept offering the shell for days.** The loop dials every 3 seconds until it is
+stopped or the router restarts. The provider suspended the attacker's server on 21 November at about
+20:54 UTC ([attacker infrastructure](attacker-infrastructure.md#abuse-report)). The shells we found
+were still running on 22 November on 23 routers, and one was still dialling on 26 November (findings R-13,
+R-42). From the suspension on, the attacker's server could no longer answer them; a device on each
+router's path could, and so could whoever is later given that address.
+
+**What this means.** For a router whose own traffic left on the raw WAN, every network the
+connection crossed (the local network, the hotel or office, the local internet provider, and any
+filtering equipment on the path, national filtering systems included where they exist) could read the
+session, and any of them able to redirect a connection could have taken a root shell on the router
+[inference: the measurements show what such equipment could do; we have no evidence that any did].
+For a router abroad, that includes the networks of the country it is in.
+
+**What we did not test.** Whether any real network's equipment redirected these connections;
+injecting into a session from a tap that only sees a copy of the traffic; policy mode with the setting
+on; the setting that blocks all non-VPN traffic; firmware 4.8.2, 4.8.3 and the GL-MT6000 4.9.1, where
+the shells were found; and firmware before 4.8 (its start-up script reads
+`vpnpolicy.global.service_policy` instead). Findings R-65 and R-66.
+
 ## If you get a hit
 
 Do not restart the router yet. Save the evidence first, then follow the steps in

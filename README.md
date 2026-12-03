@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-03 05:35 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-03 06:09 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -27,6 +27,27 @@ partner supporting our common customers.
 [the attackers' servers](#what-we-have-decoded-of-the-attackers-servers) ·
 [the short version](#the-short-version) ·
 [all findings](docs/findings.md)
+
+> **New, 3 December 2026: the remote shell opened routers to anyone on their network path.** We
+> tested the attacker's shell loop on our own lab routers, aimed at a reserved test address.
+>
+> - **Whoever answers the router's connection gets a root shell.** A router of ours placed on the path
+>   answered within a millisecond and got `uid=0(root)`; when it let go, the router dialled again three
+>   seconds later and handed the next listener the same shell.
+> - **The session is plain text,** so every network it crosses can read it.
+> - **The router's VPN did not cover it on our lab routers.** The shell is the router's own process. With a
+>   WireGuard client up and its kill switch on, the router's own connections left outside the tunnel in
+>   policy mode and in Global mode, with the setting `route_policy.global.service_policy_en` off. With it
+>   on (tested in Global mode), the cloud client's connections went into the tunnel.
+> - **The shells kept running for days,** six days on one router, long after the attacker's server was
+>   suspended on 21 November.
+>
+> So on a router whose traffic left on the raw WAN, any network on its path (the local network, the
+> internet provider, and any filtering equipment on the path, national filtering systems included where
+> they exist) could have read the session, and any of them able to redirect a connection could have
+> taken the router's root shell [inference: shown possible in our lab; we have no evidence that any did].
+> [What we measured, and what we did not](docs/router-reverse-shell.md#what-the-open-shell-exposed-the-router-to-measured-3-december-2026) ·
+> findings R-65 and R-66 in [all findings](docs/findings.md)
 
 ## What we have decoded of the attackers' servers
 
