@@ -443,6 +443,21 @@ What it states:
 - Security bugs are to be reported to security@gl-inet.com, and GL.iNet states "a 90-day policy for
   vulnerability disclosure".
 
+*Updated 3 December 2026:* between 04:00 and 04:26 UTC on 3 December GL.iNet changed four rows of
+the router table, all in the "Resolved" column. The table above is the earlier text.
+
+| Model | Resolved, until 3 December | Resolved, from 3 December |
+|---|---|---|
+| GL-X2000 | 4.7.15 | 4.7.19 |
+| GL-A1300 | 4.5.24 | 4.5.25 |
+| GL-X300B | 4.5.24 | 4.5.25 |
+| GL-AR750 | 4.3.31 | 4.3.32 |
+
+The affected versions, every other row, the KVM table, the four reports and the closing text are
+unchanged, and the page does not mark the change. Its data still gives the same publication time,
+00:00 UTC on 24 November. Our firmware mirror holds all four new versions (read on 3 December at
+04:43 UTC). We have not read those builds.
+
 Points we note:
 
 - **For the GL-MT3000 and GL-MT6000 the resolved version is 4.11.3,** one step above the 4.11.2 that

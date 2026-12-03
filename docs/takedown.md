@@ -13,6 +13,12 @@ Cloudflare's form.
 six domains had a hold at its registry; `gl-inet.top` stays suspended. Details, and one community
 member's reports: [update of 29 November](#update-29-november-2026).
 
+*Update, 3 December 2026:* **three of the six domains are now on hold at their registrar, Name.com,
+and no longer resolve: `adguardns.org`, `adxinsight.com` and `adsanalypro.com`. The other three,
+`adguardns.com`, `openwrt-project.org` and `lede-openproject.org`, have no hold, and their four server
+names still point to Cloudflare, 11 days after the names were first reported to Cloudflare.**
+[Update of 3 December](#update-3-december-2026).
+
 **Do not contact these servers yourself, and do not run anything taken from an infected router.**
 You do not need to: everything below can be reported from this page and from your own router's
 evidence.
@@ -314,6 +320,41 @@ Cloudflare stopped serving a hostname.
 
 We have not checked the servers since 1 December. If you report them, say that a plain request gets
 a 404 by design and that the backdoor's own requests were answered on 30 November.
+
+## Update, 3 December 2026
+
+### Three domains on hold, three still up behind Cloudflare
+
+Read on 3 December 2026 between 04:44 and 04:45 UTC: the registries' own records (RDAP) for the six
+domains, and the eight server names in public DNS (Cloudflare's and Google's resolvers). We did not
+contact any of the servers.
+
+| Domain | Server names | Registrar | Registry status | Server names in DNS |
+|---|---|---|---|---|
+| `adguardns.org` | `cdn.`, `up.` | Name.com | **client hold** | do not exist (NXDOMAIN) |
+| `adxinsight.com` | `cdn.` | Name.com | **client hold** | does not exist (NXDOMAIN) |
+| `adsanalypro.com` | `up.` | Name.com | **client hold** | does not exist (NXDOMAIN) |
+| `adguardns.com` | `cdn.`, `up.` | NameCheap | no hold | point to Cloudflare |
+| `openwrt-project.org` | `cdn.` | NameCheap | no hold | points to Cloudflare |
+| `lede-openproject.org` | `cdn.` | GoDaddy | no hold | points to Cloudflare |
+
+- **Name.com has acted on all three of its domains.** Its records for all three were last changed on
+  1 December 2026 between 05:02:35 and 05:02:36 UTC. A record's "last changed" time is not proof of
+  when a hold was set, so we say only that the holds are in place now. We reported these domains to
+  Name.com on 28 November, and others did on 22 and 23 November (above).
+- **NameCheap and GoDaddy have not.** We reported `adguardns.com` and `openwrt-project.org` to NameCheap,
+  and `lede-openproject.org` to GoDaddy, on 28 November; others reported them to both on 22 November
+  (above).
+- **Four server names are still behind Cloudflare:** `cdn.adguardns.com`, `up.adguardns.com`,
+  `cdn.lede-openproject.org` and `cdn.openwrt-project.org`. They were first reported to Cloudflare on
+  22 November (by others, Reported above) and by us on 28 November: 11 and 5 days before this check.
+  The malware was last delivered through Cloudflare's network in our test of 30 November, 8 days
+  after the first report. Whether it is still delivered today we have not checked: that needs a
+  test against the servers, which we have not run since 1 December.
+- With `adguardns.org` held, the backdoor's first group loses one of its two pairs of names; the
+  other pair, on `adguardns.com`, still resolves. The second group keeps two of its three download
+  names (`cdn.lede-openproject.org`, `cdn.openwrt-project.org`) and has lost its only check-in name,
+  `up.adsanalypro.com`.
 
 ## Limits
 

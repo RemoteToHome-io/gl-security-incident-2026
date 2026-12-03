@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-03 04:28 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-03 04:52 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -39,7 +39,10 @@ know about the operation's server side:
   behind Cloudflare. On 30 November all five download names answered the backdoor's beacon with
   a download instruction, and both check-in servers we called answered
   ([the names and dates](docs/attacker-infrastructure.md#servers-of-the-older-backdoor) ·
-  [status](docs/takedown.md#update-30-november-2026)).
+  [status](docs/takedown.md#update-30-november-2026)). *Updated 3 December 2026:* three of the six
+  domains (`adguardns.org`, `adxinsight.com`, `adsanalypro.com`) are now on hold at their registrar
+  and no longer resolve. The other three still point to Cloudflare, 11 days after others first
+  reported them to it, on 22 November ([status, 3 December](docs/takedown.md#update-3-december-2026)).
 - **We got the server to hand over its whole stock.** Sending the backdoor's own beacon, changed
   only in the CPU type and byte order it reports, got a different second-stage program for each
   of four CPU types, from both groups: eight programs, all fetched, decrypted, hashed and
