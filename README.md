@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-03 09:24 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-03 09:43 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -44,8 +44,8 @@ We tested the attacker's shell loop on our own lab routers, aimed at a reserved 
   WireGuard client up and its kill switch on, the router's own connections left outside the tunnel in
   policy mode and in Global mode, with the setting `route_policy.global.service_policy_en` off. With it
   on (tested in Global mode), the cloud client's connections went into the tunnel.
-- **The shells kept running for days,** six days on one router, long after the attacker's server was
-  suspended on 21 November.
+- **The shells kept running for days,** six days on one router, long after the attacker's server had
+  stopped answering them.
 
 So on a router whose traffic left on the raw WAN, any network on its path (the local network, the
 internet provider, and any filtering equipment on the path, national filtering systems included where

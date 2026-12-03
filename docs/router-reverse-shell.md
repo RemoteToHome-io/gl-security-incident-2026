@@ -153,11 +153,16 @@ leaves, with a WireGuard client up and its kill switch on:
   shell started by the cloud client would have dialled out on the raw WAN, VPN or not.
 
 **4. The routers kept offering the shell for days.** The loop dials every 3 seconds until it is
-stopped or the router restarts. The provider suspended the attacker's server on 21 November at about
-20:54 UTC ([attacker infrastructure](attacker-infrastructure.md#abuse-report)). The shells we found
-were still running on 22 November on 23 routers, and one was still dialling on 26 November (findings R-13,
-R-42). From the suspension on, the attacker's server could no longer answer them; a device on each
-router's path could, and so could whoever is later given that address.
+stopped or the router restarts. The server answered our router's shell until at least 21:54 UTC on
+20 November (the timeline above). The provider says it suspended the server on 21 November at about
+20:54 UTC; that is the provider's statement, not something we checked
+([attacker infrastructure](attacker-infrastructure.md#abuse-report)). From 07:15 UTC on 22 November our
+routers' connection attempts to the address went unanswered, and a public test from 20 points at 07:21
+UTC got no answer either. The shells we found were still running on 22 November on 23 routers, and one
+was still dialling on 26 November (findings R-13, R-42). Once the server stopped answering, a device on
+each router's path could answer instead, and so could whoever is later given that address. *Reworded
+3 December 2026: this point first gave the provider's statement that it had suspended the server as
+our own finding.*
 
 **What this means.** For a router whose own traffic left on the raw WAN, every network the
 connection crossed (the local network, the hotel or office, the local internet provider, and any

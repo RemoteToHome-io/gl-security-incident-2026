@@ -3,7 +3,8 @@
 *Added 28 November 2026. Part of [the incident pages](../README.md).*
 
 **In short:** the server used in the attack of 19 and 20 November is down; its provider suspended it
-after our report. The older backdoor's servers are not. On 28 November all eight of them were still
+after our report. *Clarified 3 December 2026:* that the provider suspended it is the provider's own
+statement, which we have not checked; what we saw is that the address stopped answering by 22 November. The older backdoor's servers are not. On 28 November all eight of them were still
 answering, on six domains that are still registered and sit behind Cloudflare. We have reported all of them.
 You can too, whether or not the backdoor was on your own router; owners whose routers carried it
 have first-hand evidence to add. This page has everything you need: who to write to, what to write, and how to fill in
@@ -188,7 +189,7 @@ eight server names on six domains ([loader](older-backdoor-loader.md),
 
 | Target | Status, 28 November 2026 |
 |---|---|
-| `170.39.226.219`, the remote shells' server | no connection on any of the five ports the shells used; the provider suspended the server on 21 November ([attacker infrastructure](attacker-infrastructure.md#abuse-report)) |
+| `170.39.226.219`, the remote shells' server | no connection on any of the five ports the shells used; the provider says it suspended the server on 21 November ([attacker infrastructure](attacker-infrastructure.md#abuse-report); *reworded 3 December 2026: this read as our own finding*) |
 | `66.245.219.252`, the KVM implant's report server | no connection on port 8899 or 8000 |
 | `65.20.71.131` (reported by others) | no connection on port 5912 or 8000 |
 | `gl-inet.top`, the KVM implant's look-alike name | **suspended at the registry** ("server hold" in its RDAP record at 17:57 UTC, which it did not have on 24 November); it no longer resolves |
@@ -210,7 +211,7 @@ test sent the backdoor's own protocol and downloaded its second stage
 
 | Date | To | What | Answer |
 |---|---|---|---|
-| 21 November 2026 | the hosting provider of `170.39.226.219` | abuse report | server suspended the same day ([attacker infrastructure](attacker-infrastructure.md#abuse-report)) |
+| 21 November 2026 | the hosting provider of `170.39.226.219` | abuse report | the provider replied the same day that it had suspended the server; not checked by us ([attacker infrastructure](attacker-infrastructure.md#abuse-report)) |
 | 22 November 2026 | Cloudflare | *Not ours (Reported):* GL.iNet told us all six domains, the eight hostnames and three addresses had already been reported to Cloudflare on 22 November, with no response by 28 November. We have not seen those reports | none by 28 November, as GL.iNet told it |
 | 28 November 2026 | NameCheap (`abuse@namecheap.com`) | `adguardns.com`, `openwrt-project.org` | none yet |
 | 28 November 2026 | Name.com (`abuse@name.com`) | `adguardns.org`, `adxinsight.com`, `adsanalypro.com` | none yet |

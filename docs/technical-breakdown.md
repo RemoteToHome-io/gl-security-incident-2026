@@ -238,9 +238,12 @@ times: on our own GL-AXT1800 4.8.3, 21:40:24 on 20 November; on one GL-AXT1800 4
 at 20:46:35, 21:17:27 and 21:39:45; on a second, 21:39:47. Across the routers, shells started
 between 20:06 and 21:40 UTC on 20 November. Routers that had not been restarted still had the
 shell on 22 November. On the GL-MT6000 routers it was not connected: the loop was retrying
-against the address every few seconds (finding R-13). *Clarified 3 December 2026:* the same held for the GL-AXT1800
-routers checked from 06:52 UTC that day, 10 to 14 hours after the provider suspended the server; it
-was not a difference between models (finding R-13). The loop will reconnect by itself if that
+against the address every few seconds (finding R-13). *Corrected 3 December 2026:* this held for three of the four
+GL-MT6000 routers, and in the same way for the GL-AXT1800 routers: of 22 routers checked from
+06:52 UTC that day, 11 were dialling with no answer and 10 still listed an established connection
+to the address; an idle connection stays listed whether the far end is still there or gone, and
+nothing here shows which. It was not a difference between models (finding R-13). A note published here
+at 09:24 UTC the same day said only that the same held for the GL-AXT1800 routers. The loop will reconnect by itself if that
 server answers again.
 
 On our own router the handler was called at least three times: at 20:47:14 (state file created,
