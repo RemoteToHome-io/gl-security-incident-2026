@@ -13,41 +13,46 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-03 06:09 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-03 06:56 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
 This is not an official GL.iNet page. RemoteToHome (RTH) is an independent GL.iNet business
 partner supporting our common customers.
 
-**Start here:** [check a device](#check-a-device) ·
+**Start here:** [latest findings](#latest-findings) ·
+[check a device](#check-a-device) ·
 [if you find something](#if-you-find-something) ·
 [fixed firmware](#fixed-firmware) ·
 [what GL.iNet has said](#what-glinet-has-said) ·
 [the attackers' servers](#what-we-have-decoded-of-the-attackers-servers) ·
 [the short version](#the-short-version) ·
+[earlier updates](#earlier-updates-newest-first) ·
 [all findings](docs/findings.md)
 
-> **New, 3 December 2026: the remote shell opened routers to anyone on their network path.** We
-> tested the attacker's shell loop on our own lab routers, aimed at a reserved test address.
->
-> - **Whoever answers the router's connection gets a root shell.** A router of ours placed on the path
->   answered within a millisecond and got `uid=0(root)`; when it let go, the router dialled again three
->   seconds later and handed the next listener the same shell.
-> - **The session is plain text,** so every network it crosses can read it.
-> - **The router's VPN did not cover it on our lab routers.** The shell is the router's own process. With a
->   WireGuard client up and its kill switch on, the router's own connections left outside the tunnel in
->   policy mode and in Global mode, with the setting `route_policy.global.service_policy_en` off. With it
->   on (tested in Global mode), the cloud client's connections went into the tunnel.
-> - **The shells kept running for days,** six days on one router, long after the attacker's server was
->   suspended on 21 November.
->
-> So on a router whose traffic left on the raw WAN, any network on its path (the local network, the
-> internet provider, and any filtering equipment on the path, national filtering systems included where
-> they exist) could have read the session, and any of them able to redirect a connection could have
-> taken the router's root shell [inference: shown possible in our lab; we have no evidence that any did].
-> [What we measured, and what we did not](docs/router-reverse-shell.md#what-the-open-shell-exposed-the-router-to-measured-3-december-2026) ·
-> findings R-65 and R-66 in [all findings](docs/findings.md)
+## Latest findings
+
+### 3 December 2026: The remote shell opened routers to anyone on their network path
+
+We tested the attacker's shell loop on our own lab routers, aimed at a reserved test address.
+
+- **Whoever answers the router's connection gets a root shell.** A router of ours placed on the path
+  answered within a millisecond and got `uid=0(root)`; when it let go, the router dialled again three
+  seconds later and handed the next listener the same shell.
+- **The session is plain text,** so every network it crosses can read it.
+- **The router's VPN did not cover it on our lab routers.** The shell is the router's own process. With a
+  WireGuard client up and its kill switch on, the router's own connections left outside the tunnel in
+  policy mode and in Global mode, with the setting `route_policy.global.service_policy_en` off. With it
+  on (tested in Global mode), the cloud client's connections went into the tunnel.
+- **The shells kept running for days,** six days on one router, long after the attacker's server was
+  suspended on 21 November.
+
+So on a router whose traffic left on the raw WAN, any network on its path (the local network, the
+internet provider, and any filtering equipment on the path, national filtering systems included where
+they exist) could have read the session, and any of them able to redirect a connection could have
+taken the router's root shell [inference: shown possible in our lab; we have no evidence that any did].
+[What we measured, and what we did not](docs/router-reverse-shell.md#what-the-open-shell-exposed-the-router-to-measured-3-december-2026) ·
+findings R-65 and R-66 in [all findings](docs/findings.md)
 
 ## What we have decoded of the attackers' servers
 
@@ -103,291 +108,294 @@ know about the operation's server side:
   262 ms for a simple answer and about 295 ms when the server registers a router; that does not place it
   ([finding R-63](docs/findings.md)).
 
-> **New, 1 December 2026: what the second stage's code does.** We read all eight programs as code
-> (nothing run).
->
-> - **The forward task gives the operator an interactive shell on the router**, as well as a SOCKS5
->   proxy into the network behind it, both over a WebSocket the router opens.
-> - **The `Exit` field does nothing.** The program never stops on an answer from its server; only killing
->   its process ends it, so the clean-up order on the loader page matters.
-> - **Its check-in has no real protection:** RC4 under a key it derives itself, no certificate check, no
->   signature. Anyone who can answer its HTTPS request can give it tasks.
-> - Task numbers 6, 7, 8 and 100; built with Go 1.25; our YARA file rule now confirmed with `yara`
->   itself on all eight programs.
-> [What the code does](docs/older-backdoor-second-stage.md#what-the-code-does-the-disassembly-1-december-2026) ·
-> [finding R-61](docs/findings.md)
+## Earlier updates, newest first
 
-> **New, 1 December 2026: the operator's own server dates each infection, and the dates match ours.**
->
-> - The number the operator's check-in server gives each infected router is a time stamp: the moment
->   the server first registered that router. We worked out the format in the lab run of 30 November
->   and read the numbers out of the second stage's memory saved on 51 routers we cleaned.
-> - On 38 of the 40 with a dated install, the server registered the router 3 to 17 seconds after the
->   backdoor's files were written there. That confirms our install dates from a clock the routers do
->   not control. On the other 2 the gap is about four hours.
-> - 11 routers with no usable install time now have a date. Across all 51, the registrations run
->   from 15 September 2025 to 24 May 2026.
-> - Anyone holding a check-in from an infected router can date it the same way; the format is in
->   [finding R-59](docs/findings.md). We publish no instance number.
+### 1 December 2026: What the second stage's code does
 
-> **New, 30 November 2026: the older backdoor's second stage comes under four names, not one,
-> and any call of its start-up script starts it again.**
->
-> We let the older backdoor run on a lab router of ours that carried the full identity of an
-> infected router we had cleaned, and recorded what its servers sent.
->
-> - **The server picks the second stage by CPU type.** It reads the CPU type (`uname -m`) and the
->   byte order that the loader reports, and hands out a different program for each:
->
->   | CPU type and byte order the loader reports | Name of the second stage |
->   |---|---|
->   | `aarch64`, little-endian | `ujaild` |
->   | `mips`, little-endian | `dropbeard` |
->   | `mips`, big-endian | `nftd` |
->   | `armv7l`, little-endian | `mwan3rtmond` |
->
->   We found the three new names by sending the server the loader's own beacon, unchanged except
->   for the CPU type and byte order. Our pages, GL.iNet's clean-up of 24 November and the copy of
->   the community script we last
->   read (2.61) name only `ujaild`. Checks for the loader and the changed start-up script still find
->   the infection; it is the second-stage process that would be missed. **A check or clean-up must
->   look for all four:** a process
->   `/usr/sbin/<name>` running from a deleted file `/tmp/<name>`. We have run and seen only
->   `ujaild`. The other three names come from the server's replies; we have not run them, and we
->   have not tested which GL.iNet models report which CPU type. *Added later on 30 November:* we
->   fetched and decrypted all four from both groups of servers, eight programs, without running
->   them. Their SHA-256 values are on the loader page, and all eight hold the same detection marks
->   ([second-stage page](docs/older-backdoor-second-stage.md#detection)).
-> - **Any call of the changed start-up script runs the backdoor again.** With the loader stopped,
->   one call of `/etc/init.d/urandom_seed enabled` started a new loader. It contacted its server in
->   the same second, and 30 seconds later a new second stage was running. The router's service
->   manager calls the script a second time at every boot, which answers the open question of
->   29 November below. **To clean by hand, first copy `/etc/init.d/urandom_seed` back from
->   `/rom` without calling it, and only then stop the processes.**
-> - **The server was still handing out the second stage on 30 November,** and it checks each
->   beacon against the infected router's own details: its identifier, its MAC address, its model and
->   its CPU type, which have to belong together.
-> - **What the servers are:** Cloudflare in front, nginx behind it passing three exact paths to
->   one small program, and no sign of where that server is
->   ([attacker infrastructure](docs/attacker-infrastructure.md#what-the-servers-are-seen-through-their-own-protocol-30-november-2026)).
->   The second stage's check-in has its own TLS fingerprint, uses no real encryption, and the
->   server takes a message written by someone else
->   ([second-stage page](docs/older-backdoor-second-stage.md#detection)).
-> - **Help wanted:** if you can search a JA4 fingerprint database, or have seen the second stage's
->   JA4 `t13d131100_f57a46bbacb6_ab7e3b40a677` in your own logs, please tell us in an issue
->   ([what we searched](docs/older-backdoor-second-stage.md#detection)).
->
-> What we sent, every answer, and what it does not show:
-> [the loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026) ·
-> findings R-53 to R-58 in [all findings](docs/findings.md)
+We read all eight programs as code (nothing run).
 
-> **New, 30 November 2026: the older backdoor's write to the VPN server settings changed nothing,
-> on three routers we could check.**
->
-> On most routers with the older backdoor (33 of the 39 we could time), `/etc/config/wireguard_server`
-> was written 9 to 12 seconds after the install. For three of ours we hold a configuration backup from five to eight months
-> before the install. On all three the file after the install is byte-identical to the backup:
-> same size, same SHA-256, same sections and keys. What makes that write is still not known, and
-> we still treat VPN keys on such a router as read.
-> [The table and how we checked](docs/technical-breakdown.md#the-older-backdoor) ·
-> [finding R-52](docs/findings.md)
+- **The forward task gives the operator an interactive shell on the router**, as well as a SOCKS5
+  proxy into the network behind it, both over a WebSocket the router opens.
+- **The `Exit` field does nothing.** The program never stops on an answer from its server; only killing
+  its process ends it, so the clean-up order on the loader page matters.
+- **Its check-in has no real protection:** RC4 under a key it derives itself, no certificate check, no
+  signature. Anyone who can answer its HTTPS request can give it tasks.
+- Task numbers 6, 7, 8 and 100; built with Go 1.25; our YARA file rule now confirmed with `yara`
+  itself on all eight programs.
+[What the code does](docs/older-backdoor-second-stage.md#what-the-code-does-the-disassembly-1-december-2026) ·
+[finding R-61](docs/findings.md)
 
-> **New, 30 November 2026: GL.iNet says it "reported to CRA".**
->
-> Asked in the COO's forum topic whether GL.iNet had reported the incidents to law enforcement and
-> to regulators, and kept the logs, the staff account that posted the COO's message replied on
-> 30 November at 00:53 UTC: "We definitely reported to CRA in time", and GL.iNet's forensic firm is
-> following up other legal actions. The post does not spell out "CRA", does not say which body
-> received the report or on what date, and does not mention law enforcement or the logs. We have
-> not checked it. The forum records the reply as an answer to post 22, which does not mention the
-> CRA. The only earlier use of "CRA" in the topic is post 24, a user's reply to post 22 that names
-> the EU Cyber Resilience Act so
-> ([73365/24](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-security-incident/73365/24)).
-> [The post](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/27) ·
-> [finding G-21](docs/findings.md) ·
-> [our record](docs/gl-statements.md#a-message-from-glinets-coo-27-november-2026)
+### 1 December 2026: The operator's own server dates each infection, and the dates match ours
 
-> **New, 29 November 2026: the older backdoor's server still hands out its second stage.**
->
-> - **On 29 November `cdn.adguardns.com` answered a check-in with a download instruction and
->   served the second-stage program.**
->   - We sent the check-in from a lab router on an isolated, recorded network. It was a copy of
->     one built by an infected router we cleaned, recovered from that router's saved memory.
->   - The file decrypts to `ujaild` build A, byte for byte the program we copied from 42 infected
->     routers. We did not run it. *Added 30 November 2026:* on 30 November we did, on a lab
->     router; see the block above.
-> - **The server looks at a router's details, not only its identifier.** The check-ins that
->   carried our lab router's own serial number and MAC addresses got no task:
->   - five that we read got an empty HTTP 400, four of them with an identifier the operator had
->     assigned;
->   - three more were not read, and the loader treated each reply as unusable.
->
->   The infected router's own check-in got a task from the same server. A test router that
->   presents its own details gets only errors; ours did.
-> - **If you report these servers,** you can say `cdn.adguardns.com` was still serving malware on
->   29 November.
-> - **An open question.** On the lab router, the running `monitord` was started from a file that
->   was deleted and replaced while it ran.
->   - The saved records of the infected routers we cleaned show the same on 49 of the 51 where we
->     saw the loader running. We have not found what replaces the file.
->     *Added 30 November 2026:* how the file is first made is known: the start-up lines copy the
->     router's own Lua interpreter to `/usr/bin/monitord`
->     ([step by step](#the-older-backdoor-step-by-step)). The file that replaces it about two
->     seconds after the loader starts is the same interpreter, `/usr/bin/lua5.1`, byte for byte
->     (the same SHA-256, read on the lab router). What makes that second copy is not yet known.
->     *Answered 30 November 2026:* the router's service manager calls the start-up script a second
->     time at every boot, and the added lines copy the interpreter again
->     ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)).
->     [Details](docs/older-backdoor-loader.md#1-what-the-file-is-and-why-standard-tools-refuse-it)
->   - A check that expects the running program's file to be exactly `/usr/bin/monitord` would miss
->     these routers. The process-list check in [check a device](#check-a-device) is not affected.
->
-> Method, every exchange, and what it does not show:
-> [the loader page, section 13](docs/older-backdoor-loader.md#13-observed-live-29-november-2026).
+- The number the operator's check-in server gives each infected router is a time stamp: the moment
+  the server first registered that router. We worked out the format in the lab run of 30 November
+  and read the numbers out of the second stage's memory saved on 51 routers we cleaned.
+- On 38 of the 40 with a dated install, the server registered the router 3 to 17 seconds after the
+  backdoor's files were written there. That confirms our install dates from a clock the routers do
+  not control. On the other 2 the gap is about four hours.
+- 11 routers with no usable install time now have a date. Across all 51, the registrations run
+  from 15 September 2025 to 24 May 2026.
+- Anyone holding a check-in from an infected router can date it the same way; the format is in
+  [finding R-59](docs/findings.md). We publish no instance number.
 
-> **New, 29 November 2026: still up.** On 29 November all eight of the older backdoor's server
-> names still resolved, and none of the six domains had a hold at its registry. GoDaddy told another
-> reporter on 23 November that it had taken "appropriate action" on `lede-openproject.org`; that
-> domain still has no hold, and its server name still resolves. Details, and the reports that
-> reporter sent: [docs/takedown.md](docs/takedown.md#update-29-november-2026).
+### 30 November 2026: The older backdoor's second stage comes under four names, not one, and any call of its start-up script starts it again
 
-> **New, 28 November 2026, evening: the older backdoor's servers are still up. Help report them.**
->
-> - **All eight of the older backdoor's server names were still answering on 28 November,** on six
->   domains, all still registered and behind Cloudflare. The address used for the attack of 19 and
->   20 November, and the KVM implant's server, did not accept our connections, and the KVM implant's
->   look-alike name `gl-inet.top` is suspended at its registry.
-> - **We reported all six domains to their registrars, and all eight hostnames to Cloudflare, on
->   28 November.** Who to report each domain to, with templates and a field-by-field guide to
->   Cloudflare's form, is on [docs/takedown.md](docs/takedown.md). If you found the backdoor on your own router, say so in
->   your report. Do not contact these servers yourself.
+We let the older backdoor run on a lab router of ours that carried the full identity of an
+infected router we had cleaned, and recorded what its servers sent.
 
-> **New, 28 November 2026: GL.iNet's COO takes responsibility, and GL.iNet's site notice now
-> covers the older backdoor.**
->
-> - **GL.iNet's co-founder and COO, Alfie Zhao, has posted a message on the incident.** He takes
->   responsibility for the response communication. GL.iNet is engaging an outside
->   legal and forensic team, including on "the questions raised about our earlier activity", has
->   brought in a security firm to audit its firmware, cloud services and source code, and will
->   publish a report with the full findings once the scope is known. No date is given.
->   [His message](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365) ·
->   [our record of it](docs/gl-statements.md#a-message-from-glinets-coo-27-november-2026)
-> - **GL.iNet's site notice was rewritten, marked 26 November.** It now addresses the older
->   backdoor: GL.iNet is investigating it and is still checking how it reached devices and whether
->   it is connected to 20 November. Its firmware table gives the second-round versions, and for
->   the older malware it says to install the latest stable build. Some passages were dropped,
->   among them "Do not assume incident malware cleanup resolves every separate persistence
->   finding"; the notice still calls the clean-up targeted, not a general malware scan, and the
->   forum copy still has the dropped passages.
->   [What changed](docs/gl-statements.md#site-notice-26-november-2026)
-> - **GL.iNet's security advisories page names 4.11.3 as the fixed version for the GL-MT3000 and
->   GL-MT6000,** one step above the notice's 4.11.2. 4.11.3 was released on 27 November; its
->   release note mentions no security fix, and we have not read the build. The page also gives
->   four of GL.iNet's vulnerability reports identifiers of the form `vdb-submit-…`; they are not
->   CVE numbers.
->   [Details](docs/gl-statements.md#the-security-advisories-page)
-> - **How the attacker found its targets.** To reach a router through GoodCloud, a message must
->   name the router's model, its firmware version and its MAC address; a MAC alone reaches
->   nothing. Routers on 4.7 to 4.9 were hit almost everywhere (169 of 185 such devices in our
->   GoodCloud account answered the attacker); none on 4.10 or 4.11 was, although 4.11.0 carries
->   the same flaw. Every firmware version that was hit existed by 1 September 2026. We read this
->   as an attacker working from a list of real router addresses prepared in advance. Two forms of
->   that list fit our data, and GoodCloud's broker records would show which. *Added later on
->   28 November:* EMQX, the broker software GoodCloud runs on, ships in its 5.8 and 5.10 releases
->   with rules that let any connected client publish to any topic and subscribe to `/#`, under
->   which every GL.iNet topic falls (read in EMQX's source; GoodCloud's own version and
->   configuration are not known).
->   [The evidence](docs/goodcloud-message-service.md) ·
->   [the reasoning](docs/inferences.md#inference-5-the-attacker-worked-from-a-list-of-real-router-addresses-and-the-list-left-out-410-and-411)
+- **The server picks the second stage by CPU type.** It reads the CPU type (`uname -m`) and the
+  byte order that the loader reports, and hands out a different program for each:
 
-> **New, 27 November 2026: a second check of our routers, and what actually cleans one.**
->
-> - **These are two separate attacks.** The attack of 20 November and the older backdoor have
->   different timelines, tools and servers, and we have found nothing that links them. See
->   [Two separate events](#two-separate-events).
-> - **The latest firmware cannot guarantee a clean device when installed with "Keep Settings"
->   enabled.** Below we demonstrated how implants can persist across firmware upgrades and still
->   run as root afterwards.  We also demonstrate how a factor reset by itself leaves hidden folders 
->   in place. **A firmware reinstall/upgrade with "keep settings" disabled is the only clean path
->   after an IOC. Full stop.** See the whole test in [docs/cleanup-test.md](docs/cleanup-test.md).
-> - **The fixed firmware closes the hole on the cloud. It has not closed the hole on the router:**
->   the router still carries out a cloud command without checking who sent it. See
->   [Fixed firmware](#fixed-firmware).
-> - **If `/etc/mp_ip_mapping_info` exists on a router that never used AstroWarp, treat the
->   router as fully compromised.** The attacker ran a command on it with full rights, and on some
->   routers that command opened a remote shell.
-> - **Sweep update: 216 routers checked so far. 175 show the attack of 20 November, the older 
->   backdoor, or both.** A root remote shell on 25, the older backdoor on 51, and a command from 
->   the attacker >   on 99 more. On 26 November we went through them again and reached 17 routers 
->   for the first time: the older backdoor was running on 2, and on 1 a remote shell from 20 
->   November was still running six days later. See [docs/field-survey.md](docs/field-survey.md).
-> - **KVM owners:** how to switch the cloud service off, and why a new or reinstalled KVM should
->   stay off the internet until you have. See
->   [Reducing exposure](#reducing-exposure-until-fixed-firmware-is-installed).
+  | CPU type and byte order the loader reports | Name of the second stage |
+  |---|---|
+  | `aarch64`, little-endian | `ujaild` |
+  | `mips`, little-endian | `dropbeard` |
+  | `mips`, big-endian | `nftd` |
+  | `armv7l`, little-endian | `mwan3rtmond` |
 
-> **New, 24 November 2026: the attacker was already testing on 19 November, a day and a half
-> before the attack. It is in GoodCloud's own log.**
->
-> - **The first calls were on the morning of 19 November.** Four devices answered requests that
->   GoodCloud itself did not send: three at 08:48 to 08:49 UTC, with messages made to look
->   ordinary, and one at 09:33:36 UTC in the form used for the whole attack. Then nothing until
->   the main wave began at 20:06 UTC on 20 November. It reads as a trial run on a handful of
->   devices. GL.iNet's notice dates the incident to 20 November.
-> - **GoodCloud keeps a log of what each device sent to the cloud, and an owner can read it.**
->   In the 260-device cross-section of our own account that we studied, 210 answered the attacker.
-> - **Any owner can check a device there without SSH,** also after it has been reset.
->
-> See [docs/goodcloud-device-log.md](docs/goodcloud-device-log.md).
+  We found the three new names by sending the server the loader's own beacon, unchanged except
+  for the CPU type and byte order. Our pages, GL.iNet's clean-up of 24 November and the copy of
+  the community script we last
+  read (2.61) name only `ujaild`. Checks for the loader and the changed start-up script still find
+  the infection; it is the second-stage process that would be missed. **A check or clean-up must
+  look for all four:** a process
+  `/usr/sbin/<name>` running from a deleted file `/tmp/<name>`. We have run and seen only
+  `ujaild`. The other three names come from the server's replies; we have not run them, and we
+  have not tested which GL.iNet models report which CPU type. *Added later on 30 November:* we
+  fetched and decrypted all four from both groups of servers, eight programs, without running
+  them. Their SHA-256 values are on the loader page, and all eight hold the same detection marks
+  ([second-stage page](docs/older-backdoor-second-stage.md#detection)).
+- **Any call of the changed start-up script runs the backdoor again.** With the loader stopped,
+  one call of `/etc/init.d/urandom_seed enabled` started a new loader. It contacted its server in
+  the same second, and 30 seconds later a new second stage was running. The router's service
+  manager calls the script a second time at every boot, which answers the open question of
+  29 November below. **To clean by hand, first copy `/etc/init.d/urandom_seed` back from
+  `/rom` without calling it, and only then stop the processes.**
+- **The server was still handing out the second stage on 30 November,** and it checks each
+  beacon against the infected router's own details: its identifier, its MAC address, its model and
+  its CPU type, which have to belong together.
+- **What the servers are:** Cloudflare in front, nginx behind it passing three exact paths to
+  one small program, and no sign of where that server is
+  ([attacker infrastructure](docs/attacker-infrastructure.md#what-the-servers-are-seen-through-their-own-protocol-30-november-2026)).
+  The second stage's check-in has its own TLS fingerprint, uses no real encryption, and the
+  server takes a message written by someone else
+  ([second-stage page](docs/older-backdoor-second-stage.md#detection)).
+- **Help wanted:** if you can search a JA4 fingerprint database, or have seen the second stage's
+  JA4 `t13d131100_f57a46bbacb6_ab7e3b40a677` in your own logs, please tell us in an issue
+  ([what we searched](docs/older-backdoor-second-stage.md#detection)).
 
-> **New, 23 November 2026: what our own samples show.** We have now taken apart the malware and
-> the memory images we saved from the routers we manage. Nothing was run; everything was read.
-> The main results, each with its own page:
->
-> - **The attack of 20 November and the KVM implant used the same server.** In one router's
->   memory we found a command, sent through GL.iNet's cloud, that calls
->   `http://66.245.219.252:8899/wake?m=KK_<id>`. That is the server, port and path that forum
->   users found in the KVM implant ("gl-helper"). *Correction: until today this page said neither
->   KVM-side address had been found on a router.*
-> - **The attacker's folder check reached far more routers than we first showed:** it was still
->   in the memory of 98 routers of 11 models, not seven. We recovered eight distinct attacker
->   messages in all, including two ways of ending the shells that we had not published. The only
->   thing typed into any reverse shell that we could recover was that same folder check.
-> - **The older backdoor's loader is fully decoded,** all 49 copies. One XOR key for every router;
->   a different 40-character identifier built into each router's file, so one file was built per
->   victim; five server names in two sets. Its servers answered the routers with a download
->   address, the second stage's name (`ujaild`) and one password for all:
->   `JHWmVqTwEryeXiAyXwEnCmKrQvRtnpxV`.
-> - **The second stage is a general remote-control tool.** It can run any command, write any
->   file, drop and run a program, and open a proxy into the network behind the router. It is
->   written in Go and hidden with the `garble` tool. Its server names are stored encrypted in the
->   program; decrypted they are `up.adguardns.com`, `up.adguardns.org` and a name not reported
->   before, **`up.adsanalypro.com`**. In the memory of 47 routers we found check-ins going back to
->   May 2026, but no order from the server: at the time we looked, none of them was being told to
->   do anything. That does not show none ever was.
->
-> - **GL.iNet changed its guidance on 23 November.** Its site notice now says to reinstall
->   without keeping settings where access is known or suspected, and to replace passwords and
->   keys. It also published the cause and its own vulnerability reports, four of which are dated
->   mid-October. See [What GL.iNet has said](#what-glinet-has-said).
->
-> Pages added today: [every attacker message](docs/attacker-messages.md) ·
-> [the older backdoor's loader](docs/older-backdoor-loader.md) ·
-> [its second stage](docs/older-backdoor-second-stage.md) ·
-> [the KVM implant](docs/gl-helper-implant.md) ·
-> [weaknesses the fix leaves open](docs/open-weaknesses.md) ·
-> [GL.iNet's statements and staff posts over time](docs/gl-statements.md). Tools you can run on
-> your own samples are in [tools/](tools).
+What we sent, every answer, and what it does not show:
+[the loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026) ·
+findings R-53 to R-58 in [all findings](docs/findings.md)
 
-> **New, 22 November 2026: the exploit in detail, and where it came from.** GL.iNet has released
-> fixed firmware, so the details we had held back are now published:
->
-> - [Technical breakdown](docs/technical-breakdown.md): the flaw line by line, how we read code
->   that ships only in compiled form, and its history back to firmware released in December 2024.
-> - [Fixed firmware](#fixed-firmware): what the fix does, what its clean-up leaves behind, and
->   which models have it.
->
-> One further weakness is not addressed by the fixed firmware we read. We reported it to GL.iNet
-> on 22 November and are withholding it until it is fixed.
+### 30 November 2026: The older backdoor's write to the VPN server settings changed nothing, on three routers we could check
+
+On most routers with the older backdoor (33 of the 39 we could time), `/etc/config/wireguard_server`
+was written 9 to 12 seconds after the install. For three of ours we hold a configuration backup from five to eight months
+before the install. On all three the file after the install is byte-identical to the backup:
+same size, same SHA-256, same sections and keys. What makes that write is still not known, and
+we still treat VPN keys on such a router as read.
+[The table and how we checked](docs/technical-breakdown.md#the-older-backdoor) ·
+[finding R-52](docs/findings.md)
+
+### 30 November 2026: GL.iNet says it "reported to CRA"
+
+Asked in the COO's forum topic whether GL.iNet had reported the incidents to law enforcement and
+to regulators, and kept the logs, the staff account that posted the COO's message replied on
+30 November at 00:53 UTC: "We definitely reported to CRA in time", and GL.iNet's forensic firm is
+following up other legal actions. The post does not spell out "CRA", does not say which body
+received the report or on what date, and does not mention law enforcement or the logs. We have
+not checked it. The forum records the reply as an answer to post 22, which does not mention the
+CRA. The only earlier use of "CRA" in the topic is post 24, a user's reply to post 22 that names
+the EU Cyber Resilience Act so
+([73365/24](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-security-incident/73365/24)).
+[The post](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365/27) ·
+[finding G-21](docs/findings.md) ·
+[our record](docs/gl-statements.md#a-message-from-glinets-coo-27-november-2026)
+
+### 29 November 2026: The older backdoor's server still hands out its second stage
+
+- **On 29 November `cdn.adguardns.com` answered a check-in with a download instruction and
+  served the second-stage program.**
+  - We sent the check-in from a lab router on an isolated, recorded network. It was a copy of
+    one built by an infected router we cleaned, recovered from that router's saved memory.
+  - The file decrypts to `ujaild` build A, byte for byte the program we copied from 42 infected
+    routers. We did not run it. *Added 30 November 2026:* on 30 November we did, on a lab
+    router; see the block above.
+- **The server looks at a router's details, not only its identifier.** The check-ins that
+  carried our lab router's own serial number and MAC addresses got no task:
+  - five that we read got an empty HTTP 400, four of them with an identifier the operator had
+    assigned;
+  - three more were not read, and the loader treated each reply as unusable.
+
+  The infected router's own check-in got a task from the same server. A test router that
+  presents its own details gets only errors; ours did.
+- **If you report these servers,** you can say `cdn.adguardns.com` was still serving malware on
+  29 November.
+- **An open question.** On the lab router, the running `monitord` was started from a file that
+  was deleted and replaced while it ran.
+  - The saved records of the infected routers we cleaned show the same on 49 of the 51 where we
+    saw the loader running. We have not found what replaces the file.
+    *Added 30 November 2026:* how the file is first made is known: the start-up lines copy the
+    router's own Lua interpreter to `/usr/bin/monitord`
+    ([step by step](#the-older-backdoor-step-by-step)). The file that replaces it about two
+    seconds after the loader starts is the same interpreter, `/usr/bin/lua5.1`, byte for byte
+    (the same SHA-256, read on the lab router). What makes that second copy is not yet known.
+    *Answered 30 November 2026:* the router's service manager calls the start-up script a second
+    time at every boot, and the added lines copy the interpreter again
+    ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)).
+    [Details](docs/older-backdoor-loader.md#1-what-the-file-is-and-why-standard-tools-refuse-it)
+  - A check that expects the running program's file to be exactly `/usr/bin/monitord` would miss
+    these routers. The process-list check in [check a device](#check-a-device) is not affected.
+
+Method, every exchange, and what it does not show:
+[the loader page, section 13](docs/older-backdoor-loader.md#13-observed-live-29-november-2026).
+
+### 29 November 2026: Still up
+
+On 29 November all eight of the older backdoor's server
+names still resolved, and none of the six domains had a hold at its registry. GoDaddy told another
+reporter on 23 November that it had taken "appropriate action" on `lede-openproject.org`; that
+domain still has no hold, and its server name still resolves. Details, and the reports that
+reporter sent: [docs/takedown.md](docs/takedown.md#update-29-november-2026).
+
+### 28 November 2026, evening: The older backdoor's servers are still up. Help report them
+
+- **All eight of the older backdoor's server names were still answering on 28 November,** on six
+  domains, all still registered and behind Cloudflare. The address used for the attack of 19 and
+  20 November, and the KVM implant's server, did not accept our connections, and the KVM implant's
+  look-alike name `gl-inet.top` is suspended at its registry.
+- **We reported all six domains to their registrars, and all eight hostnames to Cloudflare, on
+  28 November.** Who to report each domain to, with templates and a field-by-field guide to
+  Cloudflare's form, is on [docs/takedown.md](docs/takedown.md). If you found the backdoor on your own router, say so in
+  your report. Do not contact these servers yourself.
+
+### 28 November 2026: GL.iNet's COO takes responsibility, and GL.iNet's site notice now covers the older backdoor
+
+- **GL.iNet's co-founder and COO, Alfie Zhao, has posted a message on the incident.** He takes
+  responsibility for the response communication. GL.iNet is engaging an outside
+  legal and forensic team, including on "the questions raised about our earlier activity", has
+  brought in a security firm to audit its firmware, cloud services and source code, and will
+  publish a report with the full findings once the scope is known. No date is given.
+  [His message](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365) ·
+  [our record of it](docs/gl-statements.md#a-message-from-glinets-coo-27-november-2026)
+- **GL.iNet's site notice was rewritten, marked 26 November.** It now addresses the older
+  backdoor: GL.iNet is investigating it and is still checking how it reached devices and whether
+  it is connected to 20 November. Its firmware table gives the second-round versions, and for
+  the older malware it says to install the latest stable build. Some passages were dropped,
+  among them "Do not assume incident malware cleanup resolves every separate persistence
+  finding"; the notice still calls the clean-up targeted, not a general malware scan, and the
+  forum copy still has the dropped passages.
+  [What changed](docs/gl-statements.md#site-notice-26-november-2026)
+- **GL.iNet's security advisories page names 4.11.3 as the fixed version for the GL-MT3000 and
+  GL-MT6000,** one step above the notice's 4.11.2. 4.11.3 was released on 27 November; its
+  release note mentions no security fix, and we have not read the build. The page also gives
+  four of GL.iNet's vulnerability reports identifiers of the form `vdb-submit-…`; they are not
+  CVE numbers.
+  [Details](docs/gl-statements.md#the-security-advisories-page)
+- **How the attacker found its targets.** To reach a router through GoodCloud, a message must
+  name the router's model, its firmware version and its MAC address; a MAC alone reaches
+  nothing. Routers on 4.7 to 4.9 were hit almost everywhere (169 of 185 such devices in our
+  GoodCloud account answered the attacker); none on 4.10 or 4.11 was, although 4.11.0 carries
+  the same flaw. Every firmware version that was hit existed by 1 September 2026. We read this
+  as an attacker working from a list of real router addresses prepared in advance. Two forms of
+  that list fit our data, and GoodCloud's broker records would show which. *Added later on
+  28 November:* EMQX, the broker software GoodCloud runs on, ships in its 5.8 and 5.10 releases
+  with rules that let any connected client publish to any topic and subscribe to `/#`, under
+  which every GL.iNet topic falls (read in EMQX's source; GoodCloud's own version and
+  configuration are not known).
+  [The evidence](docs/goodcloud-message-service.md) ·
+  [the reasoning](docs/inferences.md#inference-5-the-attacker-worked-from-a-list-of-real-router-addresses-and-the-list-left-out-410-and-411)
+
+### 27 November 2026: A second check of our routers, and what actually cleans one
+
+- **These are two separate attacks.** The attack of 20 November and the older backdoor have
+  different timelines, tools and servers, and we have found nothing that links them. See
+  [Two separate events](#two-separate-events).
+- **The latest firmware cannot guarantee a clean device when installed with "Keep Settings"
+  enabled.** Below we demonstrated how implants can persist across firmware upgrades and still
+  run as root afterwards.  We also demonstrate how a factor reset by itself leaves hidden folders 
+  in place. **A firmware reinstall/upgrade with "keep settings" disabled is the only clean path
+  after an IOC. Full stop.** See the whole test in [docs/cleanup-test.md](docs/cleanup-test.md).
+- **The fixed firmware closes the hole on the cloud. It has not closed the hole on the router:**
+  the router still carries out a cloud command without checking who sent it. See
+  [Fixed firmware](#fixed-firmware).
+- **If `/etc/mp_ip_mapping_info` exists on a router that never used AstroWarp, treat the
+  router as fully compromised.** The attacker ran a command on it with full rights, and on some
+  routers that command opened a remote shell.
+- **Sweep update: 216 routers checked so far. 175 show the attack of 20 November, the older 
+  backdoor, or both.** A root remote shell on 25, the older backdoor on 51, and a command from 
+  the attacker >   on 99 more. On 26 November we went through them again and reached 17 routers 
+  for the first time: the older backdoor was running on 2, and on 1 a remote shell from 20 
+  November was still running six days later. See [docs/field-survey.md](docs/field-survey.md).
+- **KVM owners:** how to switch the cloud service off, and why a new or reinstalled KVM should
+  stay off the internet until you have. See
+  [Reducing exposure](#reducing-exposure-until-fixed-firmware-is-installed).
+
+### 24 November 2026: The attacker was already testing on 19 November, a day and a half before the attack. It is in GoodCloud's own log
+
+- **The first calls were on the morning of 19 November.** Four devices answered requests that
+  GoodCloud itself did not send: three at 08:48 to 08:49 UTC, with messages made to look
+  ordinary, and one at 09:33:36 UTC in the form used for the whole attack. Then nothing until
+  the main wave began at 20:06 UTC on 20 November. It reads as a trial run on a handful of
+  devices. GL.iNet's notice dates the incident to 20 November.
+- **GoodCloud keeps a log of what each device sent to the cloud, and an owner can read it.**
+  In the 260-device cross-section of our own account that we studied, 210 answered the attacker.
+- **Any owner can check a device there without SSH,** also after it has been reset.
+
+See [docs/goodcloud-device-log.md](docs/goodcloud-device-log.md).
+
+### 23 November 2026: What our own samples show
+
+We have now taken apart the malware and the memory images we saved from the routers we manage. Nothing was run; everything was read.
+The main results, each with its own page:
+
+- **The attack of 20 November and the KVM implant used the same server.** In one router's
+  memory we found a command, sent through GL.iNet's cloud, that calls
+  `http://66.245.219.252:8899/wake?m=KK_<id>`. That is the server, port and path that forum
+  users found in the KVM implant ("gl-helper"). *Correction: until today this page said neither
+  KVM-side address had been found on a router.*
+- **The attacker's folder check reached far more routers than we first showed:** it was still
+  in the memory of 98 routers of 11 models, not seven. We recovered eight distinct attacker
+  messages in all, including two ways of ending the shells that we had not published. The only
+  thing typed into any reverse shell that we could recover was that same folder check.
+- **The older backdoor's loader is fully decoded,** all 49 copies. One XOR key for every router;
+  a different 40-character identifier built into each router's file, so one file was built per
+  victim; five server names in two sets. Its servers answered the routers with a download
+  address, the second stage's name (`ujaild`) and one password for all:
+  `JHWmVqTwEryeXiAyXwEnCmKrQvRtnpxV`.
+- **The second stage is a general remote-control tool.** It can run any command, write any
+  file, drop and run a program, and open a proxy into the network behind the router. It is
+  written in Go and hidden with the `garble` tool. Its server names are stored encrypted in the
+  program; decrypted they are `up.adguardns.com`, `up.adguardns.org` and a name not reported
+  before, **`up.adsanalypro.com`**. In the memory of 47 routers we found check-ins going back to
+  May 2026, but no order from the server: at the time we looked, none of them was being told to
+  do anything. That does not show none ever was.
+
+- **GL.iNet changed its guidance on 23 November.** Its site notice now says to reinstall
+  without keeping settings where access is known or suspected, and to replace passwords and
+  keys. It also published the cause and its own vulnerability reports, four of which are dated
+  mid-October. See [What GL.iNet has said](#what-glinet-has-said).
+
+Pages added today: [every attacker message](docs/attacker-messages.md) ·
+[the older backdoor's loader](docs/older-backdoor-loader.md) ·
+[its second stage](docs/older-backdoor-second-stage.md) ·
+[the KVM implant](docs/gl-helper-implant.md) ·
+[weaknesses the fix leaves open](docs/open-weaknesses.md) ·
+[GL.iNet's statements and staff posts over time](docs/gl-statements.md). Tools you can run on
+your own samples are in [tools/](tools).
+
+### 22 November 2026: The exploit in detail, and where it came from
+
+GL.iNet has released fixed firmware, so the details we had held back are now published:
+
+- [Technical breakdown](docs/technical-breakdown.md): the flaw line by line, how we read code
+  that ships only in compiled form, and its history back to firmware released in December 2024.
+- [Fixed firmware](#fixed-firmware): what the fix does, what its clean-up leaves behind, and
+  which models have it.
+
+One further weakness is not addressed by the fixed firmware we read. We reported it to GL.iNet
+on 22 November and are withholding it until it is fixed.
 
 ## The short version
 
@@ -482,24 +490,24 @@ From the notice on [GL.iNet's site](https://www.gl-inet.com/en-gb/blogs/blog/gli
 still carried the earlier text when we checked at 19:06 UTC; the table below shows how the
 wording has moved. These are GL.iNet's statements, not our findings:
 
-> *Update, 28 November 2026.* The list below summarises the site notice of 23 November and is kept
-> as it was. GL.iNet has rewritten the site notice since; it now reads "Updated November 26, 2026
-> (UTC)" and was in our copy of 27 November at 16:05 UTC, not in that of 09:00 UTC. It adds a
-> section on the older backdoor, citing this repository: GL.iNet is investigating it and is still
-> checking how it reached devices and whether it is connected to the incident. Its firmware table
-> now gives the second-round versions, and for the older malware it says to choose the latest
-> stable build. It no longer says "Do not assume incident malware cleanup resolves every separate
-> persistence finding" (it still calls the clean-up targeted, not a general malware scan), nor
-> that some KVMs have the cloud service enabled before an account is linked; the forum copy still
-> says both. Four of GL.iNet's vulnerability reports, among them the three the notice links, now
-> carry identifiers of the form `vdb-submit-<number>` on its
-> [security advisories page](https://www.gl-inet.com/blogs/security-updates/security-advisories-vulnerabilities-and-cves-nov-24-2026);
-> they are not CVE numbers. And on 27 November GL.iNet's COO posted a
-> [message](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365)
-> on the incident. All of it is in [docs/gl-statements.md](docs/gl-statements.md).
->
-> *Update, 30 November 2026.* In that topic the same account wrote that GL.iNet "reported to CRA
-> in time"; it gives no recipient or date ([finding G-21](docs/findings.md)).
+*Update, 28 November 2026.* The list below summarises the site notice of 23 November and is kept
+as it was. GL.iNet has rewritten the site notice since; it now reads "Updated November 26, 2026
+(UTC)" and was in our copy of 27 November at 16:05 UTC, not in that of 09:00 UTC. It adds a
+section on the older backdoor, citing this repository: GL.iNet is investigating it and is still
+checking how it reached devices and whether it is connected to the incident. Its firmware table
+now gives the second-round versions, and for the older malware it says to choose the latest
+stable build. It no longer says "Do not assume incident malware cleanup resolves every separate
+persistence finding" (it still calls the clean-up targeted, not a general malware scan), nor
+that some KVMs have the cloud service enabled before an account is linked; the forum copy still
+says both. Four of GL.iNet's vulnerability reports, among them the three the notice links, now
+carry identifiers of the form `vdb-submit-<number>` on its
+[security advisories page](https://www.gl-inet.com/blogs/security-updates/security-advisories-vulnerabilities-and-cves-nov-24-2026);
+they are not CVE numbers. And on 27 November GL.iNet's COO posted a
+[message](https://forum.gl-inet.com/t/a-message-from-gl-inet-coo-about-the-secuirty-incident/73365)
+on the incident. All of it is in [docs/gl-statements.md](docs/gl-statements.md).
+
+*Update, 30 November 2026.* In that topic the same account wrote that GL.iNet "reported to CRA
+in time"; it gives no recipient or date ([finding G-21](docs/findings.md)).
 
 - **The incident.** On 20 November 2026 GL.iNet identified unauthorized access to some routers
   and KVM devices connected to GoodCloud. The attack path was blocked the same day.
@@ -993,15 +1001,15 @@ For KVM firmware see [docs/kvm-firmware.md](docs/kvm-firmware.md).
 
 ## If you find something
 
-> **Start with the community check.** Admon's triage script and its step-by-step guide are the
-> first layer: they check a router or KVM for the known signs, save the evidence, and can remove
-> the known traces of the 20 November malware.
-> Guide: <https://gl-i.net/security/csa-2026-01/fix/> ·
-> Script: <https://github.com/admonstrator/glinet-csa-2026-01>
->
-> Run it **before** you restart, reset or update the device; some traces last only until the next
-> restart. It does not replace the steps below: its `--fix` does not remove the older backdoor,
-> and no clean-up takes back a key that was copied.
+**Start with the community check.** Admon's triage script and its step-by-step guide are the
+first layer: they check a router or KVM for the known signs, save the evidence, and can remove
+the known traces of the 20 November malware.
+Guide: <https://gl-i.net/security/csa-2026-01/fix/> ·
+Script: <https://github.com/admonstrator/glinet-csa-2026-01>
+
+Run it **before** you restart, reset or update the device; some traces last only until the next
+restart. It does not replace the steps below: its `--fix` does not remove the older backdoor,
+and no clean-up takes back a key that was copied.
 
 **A compromised router is not the only thing that is compromised. Everything it held a key for is
 too.** The attacker had a root shell, so every key, password and profile stored on the device
@@ -1116,82 +1124,83 @@ that access at the other end.
 
 ## Fixed firmware
 
-> **Update, 28 November 2026: 4.11.3 for the GL-MT3000 and GL-MT6000.** GL.iNet released 4.11.3
-> for both models on 27 November; our mirror held it by 13:27 UTC that day. Its release note lists
-> two fixes, for Mesh logs that could fill `/tmp` and for opening the AdGuard Home settings page
-> over HTTPS, and nothing about security. GL.iNet's
-> [security advisories page](docs/gl-statements.md#the-security-advisories-page) gives 4.11.3 as
-> the resolved version for both models; its notice still gives 4.11.2. **We have not read 4.11.3.**
-> Everything below about 4.11.2 and its clean-up is about 4.11.2 only.
+### 28 November 2026: 4.11.3 for the GL-MT3000 and GL-MT6000
 
-> **Update, 27 November 2026: the fix closes the hole that was used. It does not put a lock on
-> the router.**
->
-> A router with GoodCloud switched on listens for commands from GL.iNet's cloud. Before the fix
-> and after it, the router carries out a command that arrives on that channel without checking
-> who sent it: there is no signature on a command, and no check that the router is linked to an
-> account. What keeps an outsider from sending commands is GL.iNet's servers refusing to pass
-> them on. That is the part that failed on 20 November, and GL.iNet says it has corrected it on
-> its side.
->
-> What we read: on the GL-MT3000, the part of the cloud program that receives a command and hands
-> it on is the same in 4.11.0 (before the fix) and in 4.11.2 (after it). Of its 38 command
-> modules, 34 are unchanged; the fix is inside the one command the attack abused.
->
-> So the channel can still do everything else it could do before, for anyone who is able to send
-> on it. In 4.11.2 that includes calling any function of the router's own management interface,
-> starting a firmware upgrade from an address given in the message, and replacing the router's
-> list of firewall rules with rules that let traffic in from the internet side.
->
-> **What this means for you.** If you do not need GoodCloud, switch it off: that takes the router
-> off this channel. If you need it, your router's safety on this channel rests on GL.iNet's
-> servers. Limits: one model, and a reading of the compiled program, not a test. Details:
-> [docs/open-weaknesses.md](docs/open-weaknesses.md) and finding R-47.
+GL.iNet released 4.11.3 for both models on 27 November; our mirror held it by 13:27 UTC that day. Its release note lists
+two fixes, for Mesh logs that could fill `/tmp` and for opening the AdGuard Home settings page
+over HTTPS, and nothing about security. GL.iNet's
+[security advisories page](docs/gl-statements.md#the-security-advisories-page) gives 4.11.3 as
+the resolved version for both models; its notice still gives 4.11.2. **We have not read 4.11.3.**
+Everything below about 4.11.2 and its clean-up is about 4.11.2 only.
 
-> **Update, 25 November 2026: a second round of firmware, and its clean-up now covers the older
-> backdoor.** GL.iNet released new stable builds on 24 November for the same eighteen models:
-> GL-MG1300, GL-MT3000 and GL-MT6000 (4.11.2), GL-E5800 (4.10.4), GL-BE3600 and GL-BE9300
-> (4.10.3), GL-BE14000 (4.9.4), GL-BE6500, GL-MT3600BE and GL-MT5000 (4.9.2), GL-BE10000 (4.8.8),
-> GL-AX1800, GL-AXT1800, GL-SFT1200, GL-X3000 and GL-XE3000 (4.8.5), GL-MT2500 and GL-X2000
-> (4.7.15). Builds dated 23 and 24 November are also listed for fourteen older models (4.3.31 and
-> 4.5.24), which we have not opened. That is the list as our mirror held it at 01:24 UTC on
-> 25 November.
->
-> We unpacked two of the new builds, GL-MT3000 4.11.2 and GL-AXT1800 4.8.5, and read the clean-up
-> script in each. It is the same file in both, and it is a new one: 76 lines where the first had
-> 46 (package `gl-sdk4-system-check`, build git-2026.327; SHA-256 beginning `7fb65a4cb42c15c6`).
-> What it adds:
->
-> - **It now removes the older backdoor.** It stops the `monitord` and `ujaild` processes, puts
->   `/etc/init.d/urandom_seed` and `/lib/upgrade/keep.d/netifd` back from the firmware's own
->   copies, and deletes `/bin/ulogd`, `/usr/bin/monitord`, `/usr/sbin/ujaild` and the copy under
->   `/var/run`. The first round restored the start-up file only and left `/bin/ulogd` in place.
->   *Added 30 November 2026:* it names only `ujaild` among the second-stage programs, not
->   `dropbeard`, `nftd` or `mwan3rtmond` ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)). It copies the
->   start-up script back before it stops processes, the order that section shows is needed.
-> - **It removes the KVM-style implant's folders whether or not the first one exists,** adds
->   `/etc/gl_nas/.cache` to them, and removes a third scheduled-task line.
->   *Corrected 25 November: there is no third scheduled-task line. Both scripts name the same
->   three. The new one removes them, and the `rc.local` line, whether or not `/etc/config/.gl`
->   exists. The folders it removes are `/etc/config/.gl`, `/etc/glinet/.cache` and
->   `/etc/gl_nas/.cache`; the first script removed only the first of these.*
->
-> What has not changed, as far as the script shows:
->
-> - **It is still a list of known names.** It does not look at anything else in the settings an
->   upgrade keeps: other lines in `rc.local`, other scheduled tasks, scripts in
->   `/etc/udhcpc.user.d`, added SSH keys or accounts, or `/etc/config/wireguard_server`.
-> - **It cannot take back what was read.** Everything below about replacing keys and passwords,
->   and about not keeping settings on a device that was hit, stands.
->
-> **Not tested on a device.** This is from reading the script in the two images. We have not
-> repeated the upgrade test below on the new build, and we have not compared the rest of the
-> firmware. In the GL-MT3000 build the cloud client's package is the same build as in 4.11.1.
->
-> **Everything from here to the end of this section describes the first round,** the builds of
-> 22 and 23 November, and is kept as it was written. Where it says the firmware leaves
-> `/bin/ulogd` or does not look for the older backdoor's files, that is true of those builds and
-> no longer true of the builds of 24 November.
+### 27 November 2026: The fix closes the hole that was used. It does not put a lock on the router
+
+A router with GoodCloud switched on listens for commands from GL.iNet's cloud. Before the fix
+and after it, the router carries out a command that arrives on that channel without checking
+who sent it: there is no signature on a command, and no check that the router is linked to an
+account. What keeps an outsider from sending commands is GL.iNet's servers refusing to pass
+them on. That is the part that failed on 20 November, and GL.iNet says it has corrected it on
+its side.
+
+What we read: on the GL-MT3000, the part of the cloud program that receives a command and hands
+it on is the same in 4.11.0 (before the fix) and in 4.11.2 (after it). Of its 38 command
+modules, 34 are unchanged; the fix is inside the one command the attack abused.
+
+So the channel can still do everything else it could do before, for anyone who is able to send
+on it. In 4.11.2 that includes calling any function of the router's own management interface,
+starting a firmware upgrade from an address given in the message, and replacing the router's
+list of firewall rules with rules that let traffic in from the internet side.
+
+**What this means for you.** If you do not need GoodCloud, switch it off: that takes the router
+off this channel. If you need it, your router's safety on this channel rests on GL.iNet's
+servers. Limits: one model, and a reading of the compiled program, not a test. Details:
+[docs/open-weaknesses.md](docs/open-weaknesses.md) and finding R-47.
+
+### 25 November 2026: A second round of firmware, and its clean-up now covers the older backdoor
+
+GL.iNet released new stable builds on 24 November for the same eighteen models:
+GL-MG1300, GL-MT3000 and GL-MT6000 (4.11.2), GL-E5800 (4.10.4), GL-BE3600 and GL-BE9300
+(4.10.3), GL-BE14000 (4.9.4), GL-BE6500, GL-MT3600BE and GL-MT5000 (4.9.2), GL-BE10000 (4.8.8),
+GL-AX1800, GL-AXT1800, GL-SFT1200, GL-X3000 and GL-XE3000 (4.8.5), GL-MT2500 and GL-X2000
+(4.7.15). Builds dated 23 and 24 November are also listed for fourteen older models (4.3.31 and
+4.5.24), which we have not opened. That is the list as our mirror held it at 01:24 UTC on
+25 November.
+
+We unpacked two of the new builds, GL-MT3000 4.11.2 and GL-AXT1800 4.8.5, and read the clean-up
+script in each. It is the same file in both, and it is a new one: 76 lines where the first had
+46 (package `gl-sdk4-system-check`, build git-2026.327; SHA-256 beginning `7fb65a4cb42c15c6`).
+What it adds:
+
+- **It now removes the older backdoor.** It stops the `monitord` and `ujaild` processes, puts
+  `/etc/init.d/urandom_seed` and `/lib/upgrade/keep.d/netifd` back from the firmware's own
+  copies, and deletes `/bin/ulogd`, `/usr/bin/monitord`, `/usr/sbin/ujaild` and the copy under
+  `/var/run`. The first round restored the start-up file only and left `/bin/ulogd` in place.
+  *Added 30 November 2026:* it names only `ujaild` among the second-stage programs, not
+  `dropbeard`, `nftd` or `mwan3rtmond` ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)). It copies the
+  start-up script back before it stops processes, the order that section shows is needed.
+- **It removes the KVM-style implant's folders whether or not the first one exists,** adds
+  `/etc/gl_nas/.cache` to them, and removes a third scheduled-task line.
+  *Corrected 25 November: there is no third scheduled-task line. Both scripts name the same
+  three. The new one removes them, and the `rc.local` line, whether or not `/etc/config/.gl`
+  exists. The folders it removes are `/etc/config/.gl`, `/etc/glinet/.cache` and
+  `/etc/gl_nas/.cache`; the first script removed only the first of these.*
+
+What has not changed, as far as the script shows:
+
+- **It is still a list of known names.** It does not look at anything else in the settings an
+  upgrade keeps: other lines in `rc.local`, other scheduled tasks, scripts in
+  `/etc/udhcpc.user.d`, added SSH keys or accounts, or `/etc/config/wireguard_server`.
+- **It cannot take back what was read.** Everything below about replacing keys and passwords,
+  and about not keeping settings on a device that was hit, stands.
+
+**Not tested on a device.** This is from reading the script in the two images. We have not
+repeated the upgrade test below on the new build, and we have not compared the rest of the
+firmware. In the GL-MT3000 build the cloud client's package is the same build as in 4.11.1.
+
+**Everything from here to the end of this section describes the first round,** the builds of
+22 and 23 November, and is kept as it was written. Where it says the firmware leaves
+`/bin/ulogd` or does not look for the older backdoor's files, that is true of those builds and
+no longer true of the builds of 24 November.
 
 GL.iNet's listing holds stable firmware dated 22 and 23 November 2026 for eighteen router
 models: GL-MG1300, GL-MT3000 and GL-MT6000 (4.11.1), GL-E5800 (4.10.3), GL-BE3600 and GL-BE9300
