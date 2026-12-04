@@ -630,8 +630,9 @@ same data.
 
 ### What this makes more likely
 
-- That on these two routers the installer was run by a person, in debug mode, rather than sent out as
-  it was to KVMs.
+- That on these two routers the installer was run by a person, in debug mode, as a deliberate test,
+  rather than sent out as it was to KVMs: no router in the data has the implant without the debug log,
+  and no KVM has it with one.
 - That on the GL-AXT1800 the implant was started by a route other than the one described, or by hand.
 
 ### What it does not tell us

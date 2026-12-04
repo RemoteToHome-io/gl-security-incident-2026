@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-04 19:29 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-04 19:43 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -43,6 +43,22 @@ on 21 November ("the reported malicious IP"). This is GL.iNet's own statement.
 
 Set against our own records:
 
+- **On routers, GL.iNet searched for an implant that shows up only as two debug installs.** By
+  GL.iNet's statement, the folder check and the shells were its own investigation. The check looked
+  for the KVM implant's folders: on every router of ours where its answer was still in memory, they
+  were not there. In the community check's data, only 2 of 5,497 router reports show the implant, and
+  both carry the installer's debug log, which it writes only when run with `--debug`
+  ([post 90](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/90)); none of the 166 KVM reports with the implant has it. So no router report shows
+  the implant installed the way it was on KVMs: on routers, the only installs in this data are those
+  two debug runs, by our reading deliberate test installs rather than infections in the wild
+  ([inference 10](docs/inferences.md#inference-10-on-routers-the-kvm-implant-was-installed-by-hand-with-its-debug-log-on-not-deployed)). The command the installer is reported to start the implant with does not
+  exist on the GL-AXT1800 we checked, though it was running on one of the two. That one, a GL-AXT1800,
+  also had a remote shell, opened at 20:47 UTC on 20 November: inside the window in which GL.iNet says
+  the shells were its own. What was typed into it is not recorded; the other router shows no trace of
+  the 20 November command at all. Alongside that search, root shells were opened on customers' routers
+  in plain text, readable by any network on their path and open to anyone able to redirect the
+  connection (shown in our lab on 3 December), and on routers not restarted they kept redialling for
+  days.
 - **GL.iNet's own notice still calls one of these shells unauthorized.** The security notice on its
   site, unchanged since its update dated 26 November, cites [our report](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/34) of the root shell
   to that address that started at 21:40:24 UTC on 20 November as a community report that "documents
