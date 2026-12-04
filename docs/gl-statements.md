@@ -57,6 +57,12 @@ co-founder and COO posted a message on the incident in a new forum topic; see
 advisories page that this record did not yet include; see
 [its entry](#the-security-advisories-page).
 
+**A timeline from GL.iNet, 4 December.** *Added 4 December 2026.* A new staff topic and a page
+on GL.iNet's site give GL.iNet's timeline of the incident and say that the connections from
+devices to `170.39.226.219` on 20 and 21 November, the reverse shells included, were its own
+investigation and remediation, while its security notice still cites one of those shells as
+unauthorized access; see [its entry](#glinets-timeline-4-december-2026).
+
 ## At a glance
 
 | Subject | 21 Nov, 10:35 UTC | 21 Nov, 14:10 UTC | 21 Nov, 16:00 UTC | 23 Nov, 01:53 UTC | 23 Nov, site notice (read 19:07 UTC) |
@@ -344,6 +350,103 @@ Points we note:
 - At the top of GL.iNet's home page, when we read it on 28 November at 00:32 UTC, was a link
   reading "Security Notice: GoodCloud Remote Management Incident" to the site notice.
 
+## GL.iNet's timeline, 4 December 2026
+
+*Added 4 December 2026.* A new forum topic,
+[GoodCloud Security Incident: Timeline and Update](https://forum.gl-inet.com/t/goodcloud-security-incident-timeline-and-update/73605), opened on 4 December 2026 at
+09:06:55 UTC by the staff account bruce. Its first post links a page of the same name on
+[GL.iNet's site](https://www.gl-inet.com/blogs/blog/goodcloud-security-incident-timeline-and-update-2026-12-04), and the two have the same text (compared word by word, ignoring formatting,
+punctuation and links). The site's top bar, which linked the security notice in our copy of 06:03 UTC that day,
+links this page in our copy of 17:52 UTC. We read both on 4 December at 17:55 UTC; the forum post
+was at its first version.
+
+What it says:
+
+- **The incident.** An unauthorized party exploited a vulnerability in GoodCloud to send
+  unauthorized commands to some routers and KVMs, and malware was found on some of both. GL.iNet
+  says it has notified U.S. law enforcement, is engaging with CISA, has engaged outside legal
+  counsel and an independent security firm, and is retaining a forensic firm through its counsel.
+- **Which devices.** Devices never connected to GoodCloud "were not exposed through this GoodCloud
+  vulnerability". On some KVM models cloud services are on by default, before the device is linked
+  to an account.
+- **Its timeline** (GL.iNet's times, UTC):
+  - 19 November, 01:32: unauthorized activity, found in a later review of the available GoodCloud
+    logs.
+  - 20 November, 03:08: its monitoring detected abnormal GoodCloud connection activity.
+  - 20 November, 03:55: it identified routes by which commands could reach devices, including the
+    KVM remote terminal service and "a router management component used by AstroWarp/SD-WAN".
+  - 20 November, 05:44: it corrected a permission configuration error in GoodCloud's messaging
+    service, "blocking the cloud-side attack path used in this incident", and sent a configuration
+    correction to affected KVMs.
+  - 20 November, 17:00: it began further measures for routers affected through the AstroWarp/SD-WAN
+    component.
+  - The notice and firmware dates follow, to 1 December, 14:20: security firmware for 10 router
+    models "to address a suspected infection path" of the older malware, whose original entry point
+    it is still investigating.
+- **The connections to `170.39.226.219`.** GL.iNet says that connections from devices to
+  `170.39.226.219` between 20 November 19:13 UTC and 21 November 12:57 UTC, on ports 5088,
+  30000–46005, 50000 or 50001, "including reverse-shell connections", were "conducted as part of our
+  investigation and remediation". Port 5088 "was used for device repair". The confirmation "applies
+  only to the activity identified by these details". It apologises for the confusion and concern
+  this may have caused, says it should have said so earlier, and will change its procedures.
+- **Counting.** Devices with malware and devices that received unauthorized commands "should not be
+  combined into a single affected-device figure". It is reviewing whether computers attached to
+  affected KVMs were accessed.
+- **Advice.** Update; if the device was connected to GoodCloud, change its password and replace keys
+  and credentials; if it was or may have been accessed, reinstall official firmware without keeping
+  settings and do not restore a backup made from it. A negative result from a check tool "cannot
+  rule out compromise".
+
+That is GL.iNet's own statement.
+
+### Set against our own records
+
+- **GL.iNet's own notice still calls one of these shells unauthorized.** The security notice on
+  GL.iNet's site, unchanged since its update dated 26 November (our copy of 4 December, 19:00 UTC),
+  cites [our forum report](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/34) of the root shell to `170.39.226.219` port 42499, started at
+  21:40:24 UTC on 20 November, as a community report that "documents unauthorized remote command
+  access on a GoodCloud-connected router", and again as "the remote-access case report". That
+  shell started inside GL.iNet's window, on one of its ports (findings R-1 and G-23).
+- **It accounts for how everything we recovered that went to that address began.** The replies to these commands in
+  our GoodCloud log run from 20 November 20:06:29 to 21 November 08:04:42 UTC
+  ([the log](goodcloud-device-log.md)); the shells we found started between 20:06 and 21:40 UTC on
+  20 November; their 23 ports all lie between 30000 and 45000; and the folder check sent its answer
+  to port 50000 ([attacker messages](attacker-messages.md), C1 to C4). All of this started inside
+  GL.iNet's window, on its ports; on routers not restarted, the shells went on redialling after it
+  (below).
+- **How they were started.** Each command we recovered that started one of those connections reached
+  the router through GoodCloud as `127.0.0.1;<command>` in the address field of a `virtual_ip_info`
+  (AstroWarp) message, with `"id": 1`, a request GoodCloud's own log does not record
+  ([the log](goodcloud-device-log.md)). GL.iNet's timeline names a router management component used
+  by AstroWarp/SD-WAN among the routes by which unauthorized commands could reach devices, and its
+  notice links GL.iNet's own report of that flaw: command injection through the `virtual_ip_info`
+  field.
+- **Before its window.** Four commands reached devices through the same handler on 19 November,
+  08:48:57 to 09:33:36 UTC, the last with `"id": 1`; none was in GoodCloud's log as a request
+  ([the log](goodcloud-device-log.md#19-november-the-first-calls)). GL.iNet's timeline places
+  unauthorized activity on that day at 01:32 UTC and does not say who sent these four. We do not know
+  what they did; nothing from 19 November was left in the routers' memory.
+- **Not covered: the call-back to the KVM implant's server.** One router was sent, through the same
+  handler, a command that calls `http://66.245.219.252:8899/wake?m=KK_<id>`, the server, port and
+  path of the KVM implant's own report (finding A-6). The same router had also received the folder
+  check that answers to `170.39.226.219` port 50000 (C2). The statement names only
+  `170.39.226.219`. We have not established when that command was sent.
+- **After its window.** The shell loops kept running. On routers that were not restarted they were
+  still running, or trying to reconnect, on 22 November, and on one router on 26 November (finding
+  R-42). The statement covers connections up to 21 November 12:57 UTC and does not say whether or
+  when the loops were stopped.
+- **Ports we never saw.** Neither 5088 nor 50001 appears with that address in the connection tables,
+  process lists and memory images we searched, which do show the shells' own ports and port 50000.
+- **What we measured on 3 December does not depend on who started the shells.** The loop hands a
+  root shell to whatever answers, in plain text, and kept doing so for days
+  ([what it exposed routers to](router-reverse-shell.md#what-the-open-shell-exposed-the-router-to-measured-3-december-2026)).
+- **Earlier staff statements.** On 21 November a staff account called the address "the reported
+  malicious IP" and told owners how to end the shell (see
+  [Changes](#changes) below).
+
+What we make of this, kept apart from the findings:
+[inference 9](inferences.md#inference-9-glinets-statement-of-4-december-accounts-for-what-went-to-17039226219-inside-its-window-and-not-for-three-other-things).
+
 ## GL.iNet's published vulnerability reports
 
 GL.iNet keeps vulnerability reports in a public repository, [gl-inet/CVE-issues](https://github.com/gl-inet/CVE-issues). We read
@@ -568,10 +671,22 @@ GL.iNet staff, and is not listed here.
 | 2026-12-02 13:21:14 | bruce | To a user who asked about reports of "another kind of breach that started a year earlier": "There has been progress, but the related details will be released later. The latest firmware can remove those remnants and traces." (edited 13:21:25). We have not read the clean-up in 4.11.3; the clean-up of 24 November names only `ujaild` of the four second-stage programs ([loader page, section 14](older-backdoor-loader.md#14-observed-live-30-november-2026)). | [73056/296](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/296) |
 | 2026-12-04 01:59:04 | bruce | To the user who asked about reports of "another kind of breach that started a year earlier": "We communicated with community representatives and performed internal confirmation. This issue was identified jointly with community members." It links our page on the older backdoor's loader as "the community announcement" GL.iNet acknowledges (edited 02:00:03). GL.iNet's site notice has linked the same page since its update dated 26 November (above); what is new here is GL.iNet's statement that it confirmed the issue internally. | [73056/314](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/314) |
 | 2026-12-04 02:04:23 | bruce | To a user whose GoodCloud had been switched on but never set up, and was now gone: "Concerning the gl-helper event: if the router GoodCloud is not enabled, there is no risk of being impacted by an attack." Suggests the community script, or upgrading to the latest firmware without it, "since regardless of the inspection results you will ultimately need to update the firmware." Not covered by it: the older backdoor, whose entry route is not known, and a router where GoodCloud was switched on before 20 November. | [73056/315](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/315) |
+| 2026-12-04 09:06:55 | bruce | Opens the topic "GoodCloud Security Incident: Timeline and Update", the same text as a new page on GL.iNet's site: GL.iNet's timeline of the incident, and its statement that connections from devices to `170.39.226.219` between 20 November 19:13 and 21 November 12:57 UTC, reverse shells included, were its own investigation and remediation. See [its entry](#glinets-timeline-4-december-2026). | [73605/1](https://forum.gl-inet.com/t/goodcloud-security-incident-timeline-and-update/73605/1) |
 
 ### Changes
 
 Where a later staff post changes or contradicts an earlier one:
+
+- **`170.39.226.219`: "the reported malicious IP", then GL.iNet's own.** *Added 4 December 2026.*
+  On 21 November AdamK gave owners checks for reverse shells to `170.39.226.219`, called it "the
+  reported malicious IP" and told them to end the process
+  ([73070/32](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/32),
+  [73070/33](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/33)).
+  On 22 November charles2 listed a remote shell on GL-AXT1800 routers connecting to it among three
+  cases reported in the forum and in Admon's GitHub project
+  ([73056/108](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/108)).
+  On 4 December GL.iNet said that connections to that address between 20 November 19:13 and
+  21 November 12:57 UTC, reverse shells included, were its own ([its entry](#glinets-timeline-4-december-2026)).
 
 - **"Safe / healthy" versus "the quick check is not enough."** Early on, bruce replied to users that
   a clean `ps | grep tmp` meant "safe" / "not compromised"

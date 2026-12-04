@@ -4,6 +4,12 @@ What is publicly known about `170.39.226.219`, the address in findings R-1 and R
 comes from public registries and public databases, looked up on 21 November 2026, and one outside
 reachability test on 22 November. We did not connect to the address ourselves. Times are UTC.
 
+*Added 4 December 2026:* GL.iNet now says that the connections from devices to `170.39.226.219`
+between 20 November 19:13 UTC and 21 November 12:57 UTC, the reverse shells included, were its own
+investigation and remediation. This page was written before that statement and is left as written,
+with "attacker" where we wrote it. What the statement
+covers in our records, and what it does not: [GL.iNet's timeline of 4 December](gl-statements.md#glinets-timeline-4-december-2026).
+
 ## What it is
 
 | Item | Value | Source |

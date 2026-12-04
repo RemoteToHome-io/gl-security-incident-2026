@@ -2,6 +2,12 @@
 
 ## In short
 
+*Added 4 December 2026:* GL.iNet now says that the connections from devices to `170.39.226.219`
+between 20 November 19:13 UTC and 21 November 12:57 UTC, the reverse shells included, were its own
+investigation and remediation. This page was written before that statement and is left as written,
+with "attacker" where we wrote it. What the statement
+covers in our records, and what it does not: [GL.iNet's timeline of 4 December](gl-statements.md#glinets-timeline-4-december-2026).
+
 On 20 November 2026 an attacker misused GL.iNet's cloud service to run shell commands on routers
 through the cloud client on the device (`/usr/bin/gl-cloud`). On the routers we manage or own, we
 saved the live memory of the cloud client and of the attacker's processes before we stopped

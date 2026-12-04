@@ -10,6 +10,10 @@ You can too, whether or not the backdoor was on your own router; owners whose ro
 have first-hand evidence to add. This page has everything you need: who to write to, what to write, and how to fill in
 Cloudflare's form.
 
+*Added 4 December 2026:* GL.iNet now says that the connections from devices to that server's address,
+`170.39.226.219`, on 20 and 21 November, the reverse shells included, were its own investigation and
+remediation ([its statement](gl-statements.md#glinets-timeline-4-december-2026)).
+
 *Update, 29 November 2026:* all eight server names still resolved on 29 November, and none of the
 six domains had a hold at its registry; `gl-inet.top` stays suspended. Details, and one community
 member's reports: [update of 29 November](#update-29-november-2026).

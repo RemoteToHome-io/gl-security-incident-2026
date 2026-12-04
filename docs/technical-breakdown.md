@@ -218,6 +218,12 @@ Limits:
 
 ## What was sent through it on 20 and 21 November
 
+*Added 4 December 2026:* GL.iNet now says that the connections from devices to `170.39.226.219`
+between 20 November 19:13 UTC and 21 November 12:57 UTC, the reverse shells included, were its own
+investigation and remediation. This page was written before that statement and is left as written,
+with "attacker" where we wrote it. What the statement
+covers in our records, and what it does not: [GL.iNet's timeline of 4 December](gl-statements.md#glinets-timeline-4-december-2026).
+
 *Updated 25 November 2026: three kinds were known when this section was written on 22 November.
 Reading the saved memory images on 23 November gave eight distinct messages; the full list is in
 [attacker-messages.md](attacker-messages.md) (finding R-26). The three below are as first

@@ -3,6 +3,12 @@
 First posted in the GL.iNet forum on 21 November 2026 ([post 34](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/34)).
 Findings R-1 to R-9 and R-13 to R-17 in [findings.md](findings.md). Times are UTC. Written 22 November 2026; later changes are dated where they stand, the latest on 25 November 2026.
 
+*Added 4 December 2026:* GL.iNet now says that the connections from devices to `170.39.226.219`
+between 20 November 19:13 UTC and 21 November 12:57 UTC, the reverse shells included, were its own
+investigation and remediation. This page was written before that statement and is left as written,
+with "attacker" where we wrote it. What the statement
+covers in our records, and what it does not: [GL.iNet's timeline of 4 December](gl-statements.md#glinets-timeline-4-december-2026).
+
 ## Which routers
 
 This is not a GL-AXT1800 (Slate AX) problem. That model is where the shell was first found; the
@@ -124,6 +130,40 @@ With one redirect rule and one listener on it, the router's next attempt was ans
 GL-AXT1800 within a millisecond, and the listener's `id` command came back `uid=0(root)`. When the
 listener let go, the router dialled again 3.0 seconds later, and a second listener got the same root
 shell. Nothing in the loop checks who answers.
+
+**How it works, step by step, from our capture.** Nothing on the router has to be broken into: the
+router itself reaches out, and whoever answers is handed the shell.
+
+1. *The router calls out.* The loop asks for a TCP connection to the attacker's address on its port.
+   If nothing answers it keeps asking, and once a session ends it starts again 3 seconds later.
+2. *A device in the path answers instead.* Every packet from the router to the internet passes
+   through other equipment first: the network the router is plugged into, then the internet
+   provider's. Any of those devices can answer a connection meant for somewhere else. Ours needed two
+   ordinary firewall rules, "connections to this address and port: deliver them to me" and
+   "accept them", and then any program that listens on that port and sends text. No password, no
+   flaw in the router, nothing installed on it.
+3. *The router hands over a root shell, unasked.* This is what the capture holds (times UTC, 3
+   December; the router's own reply text is shortened because it names the lab router):
+
+   | Time | From | What |
+   |---|---|---|
+   | 01:03:12.786 | router | asks for a connection to the shell's address and port |
+   | 01:03:12.787 | device in the path | answers in the server's place, under a millisecond later |
+   | 01:03:12.792 | router | sends, before anyone has typed anything, the BusyBox shell's welcome line ("built-in shell") and its `#` prompt, the prompt of a root shell: 124 bytes |
+   | 01:03:12.793 | device in the path | sends the command `id; echo ADOPT1`, as plain text |
+   | 01:03:12.797 | router | answers `uid=0(root) gid=0(root)`: the command ran as root |
+   | 01:03:33.293 | device in the path | lets go |
+   | 01:03:36.303 | router | asks again, 3.0 seconds later; a second listener answers and gets the same root shell |
+
+4. *Anyone who only watches can read it.* The command and the answer are plain text in the capture;
+   a device that records the traffic without changing it sees every command and every answer.
+
+**Who is in that path.** For a travel router: the venue's network it joins (a hotel, a rented flat, a
+café, an office, a friend's home router), the internet provider behind it, any carrier-grade NAT the
+provider runs, and filtering equipment, including national filtering systems in countries that run
+them; such equipment sits in the path by design and exists to inspect and redirect connections
+[inference: what this kind of equipment could do; we have no evidence that any did]. For a router at
+home: the home provider and whatever sits behind it.
 
 **2. Anyone who can see the traffic can read it.** In the capture, the command typed into the shell
 and its answer are plain text. The same holds for the folder-check messages, which sent each

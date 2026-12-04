@@ -120,7 +120,8 @@ Each sign is described in the README under
 [The signs, and what each one means](../README.md#the-signs-and-what-each-one-means).
 
 - **Remote shell**: an interactive root shell to `170.39.226.219`, running when we checked.
-  See [details](router-reverse-shell.md).
+  See [details](router-reverse-shell.md). *Added 4 December 2026:* GL.iNet now says these shells were its own
+  ([GL.iNet's statements](gl-statements.md#glinets-timeline-4-december-2026)).
 - **Older backdoor**: the changed start-up script and `/bin/ulogd` described in finding R-11,
   installed and running. Most of these routers also show the attacker's command of 20 November.
 - **Attacker's command ran, nothing else found**: the firewall rule that the command leaves, or,

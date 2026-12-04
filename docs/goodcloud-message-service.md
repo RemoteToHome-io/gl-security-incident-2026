@@ -5,6 +5,12 @@ it, with a link), **Verified** (we read or counted it; the source is given), **I
 what would fit the opposite), or **Not known**. The reasoning is also
 [inference 5](inferences.md#inference-5-the-attacker-worked-from-a-list-of-real-router-addresses-and-the-list-left-out-410-and-411).*
 
+*Added 4 December 2026:* GL.iNet now says that the connections from devices to `170.39.226.219`
+between 20 November 19:13 UTC and 21 November 12:57 UTC, the reverse shells included, were its own
+investigation and remediation. This page reasons about the sender of the wave of 20 and 21 November;
+by GL.iNet's statement, for the folder check and the shells, that sender was GL.iNet. The page is left
+as written. See [GL.iNet's timeline of 4 December](gl-statements.md#glinets-timeline-4-december-2026).
+
 ## What we think happened, in short
 
 To send a command to one router through GoodCloud you must name that router's channel exactly: its model, its

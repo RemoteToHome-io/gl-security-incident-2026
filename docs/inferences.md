@@ -17,6 +17,11 @@ The rules for this page:
 
 ## Inference 1. The attack of 20 November and the older backdoor look like two operations that did not share information
 
+*Added 4 December 2026:* this inference was written before GL.iNet's statement of 4 December that
+the connections from devices to `170.39.226.219` on 20 and 21 November, which include the shells and
+the folder check's answers to port 50000, were its own. By that statement, the sender of those
+messages was GL.iNet, not the attacker. See [inference 9](#inference-9-glinets-statement-of-4-december-accounts-for-what-went-to-17039226219-inside-its-window-and-not-for-three-other-things).
+
 **In one sentence:** whoever ran the 20 November attack acted as if the older backdoor was not
 there, including on routers it already controlled.
 
@@ -87,6 +92,11 @@ the one that published on 20 November. We have asked GL.iNet for exactly that.
 
 ## Inference 2. The most common command was the attacker checking for its own implant
 
+*Added 4 December 2026:* this inference was written before GL.iNet's statement of 4 December that
+the connections from devices to `170.39.226.219` on 20 and 21 November, which include the shells and
+the folder check's answers to port 50000, were its own. By that statement, the sender of those
+messages was GL.iNet, not the attacker. See [inference 9](#inference-9-glinets-statement-of-4-december-accounts-for-what-went-to-17039226219-inside-its-window-and-not-for-three-other-things).
+
 **In one sentence:** on most routers the only thing we recovered was a check for the "gl-helper"
 implant on the router itself, and the answer was no.
 
@@ -131,6 +141,11 @@ The same logs: any message in the attacker's form to these routers before 20 Nov
 ---
 
 ## Inference 3. The attacker tried the flaw on a few devices on 19 November, before the main wave
+
+*Added 4 December 2026:* GL.iNet's statement of 4 December covers the main wave this inference
+compares these calls with: it says the connections from devices to `170.39.226.219` on 20 and
+21 November were its own. It does not cover the four calls of 19 November and does not say who sent
+them. See [inference 9](#inference-9-glinets-statement-of-4-december-accounts-for-what-went-to-17039226219-inside-its-window-and-not-for-three-other-things).
 
 *Added 24 November 2026.*
 
@@ -297,6 +312,11 @@ mid-2025 may: when the access that made outside publishing possible first existe
 ---
 
 ## Inference 5. The attacker worked from a list of real router addresses, and the list left out 4.10 and 4.11
+
+*Added 4 December 2026:* this inference was written before GL.iNet's statement of 4 December that
+the connections from devices to `170.39.226.219` on 20 and 21 November, which include the shells and
+the folder check's answers to port 50000, were its own. By that statement, the sender of those
+messages was GL.iNet, not the attacker. See [inference 9](#inference-9-glinets-statement-of-4-december-accounts-for-what-went-to-17039226219-inside-its-window-and-not-for-three-other-things).
 
 *Added 28 November 2026.* The evidence, section by section, is on
 [How the attack found its targets](goodcloud-message-service.md).
@@ -524,6 +544,66 @@ Who built the programs, or where. Macs are used everywhere, and a script can be 
 
 A sample with its Go build information left in (it records the build settings), the build machine itself,
 or more archives from the same source to compare.
+
+---
+
+## Inference 9. GL.iNet's statement of 4 December accounts for what went to 170.39.226.219 inside its window, and not for three other things
+
+*Added 4 December 2026.*
+
+**In one sentence:** GL.iNet says it sent the folder check and the shells, through the router flaw its
+own notice describes and with the same `"id": 1` as the last of the commands of 19 November; its
+statement does not account for those commands, for the call-back to the KVM implant's server, or for
+the shells left redialling.
+
+### The facts it rests on
+
+- GL.iNet's statement: connections from devices to `170.39.226.219` between 20 November 19:13 and
+  21 November 12:57 UTC, on ports 5088, 30000–46005, 50000 or 50001, reverse shells included, were
+  its own investigation and remediation (G-22). Its notice, unchanged since 26 November, still cites
+  our report of one of those shells as unauthorized access (G-23).
+- Everything we recovered that went to that address started inside that window, on those ports. Each
+  command we recovered that started it reached the router as `127.0.0.1;<command>` in the address
+  field of a `virtual_ip_info` message, with `"id": 1`. GoodCloud's log holds 455 replies with
+  `"id": 1` and the request for none of them ([GoodCloud's log](goodcloud-device-log.md)).
+- GL.iNet's timeline places unauthorized activity at 19 November 01:32 and its correction of the
+  cloud-side attack path at 20 November 05:44. Our main wave began at 20:06 that day.
+- The folder check lists the KVM implant's folders ([inference 2](#inference-2-the-most-common-command-was-the-attacker-checking-for-its-own-implant)).
+- On 19 November four replies answered commands sent through the same handler that GoodCloud did not
+  log; the last carried `"id": 1`
+  ([inference 3](#inference-3-the-attacker-tried-the-flaw-on-a-few-devices-on-19-november-before-the-main-wave)).
+- One router received, through the same handler, a command calling the KVM implant's server
+  `66.245.219.252` port 8899, and had also received a folder check answering to `170.39.226.219`
+  (A-6; [attacker messages, C2 and C8](attacker-messages.md)).
+- Shell loops were still running or redialling on 22 and 26 November (R-13, R-42).
+
+### What this makes more likely
+
+- That GL.iNet was searching routers for the KVM implant: the check lists the implant's folders, and
+  the main wave came after the correction GL.iNet says closed the cloud-side attack path.
+- That GL.iNet's own commands, like those of 19 November, reached devices without a request in
+  GoodCloud's log, since none of the 455 replies with `"id": 1` has one.
+- That an owner cannot tell, from the router or from GoodCloud's log, which sender a given trace came
+  from: both used the same handler, and the last command of 19 November carried the same `"id": 1`.
+
+### What it does not account for
+
+- The four commands of 19 November. The statement covers only its window and does not say who sent
+  them.
+- The call-back to the KVM implant's server, sent through the same handler to a router that had also
+  received the folder check. The statement names only `170.39.226.219`.
+- The shells left behind. On routers not restarted they kept offering a root shell to whatever
+  answered at that address for days after the window, and the statement does not say whether or when
+  they were stopped.
+
+### What would settle it
+
+- GoodCloud's own records of the requests behind these replies (which account or session published
+  them, and when) for 19 November, for the main wave and for the call-back.
+- The time the call-back to `66.245.219.252` was sent.
+- Whether GL.iNet stopped the loops, and when.
+
+We make no claim about who the attacker is.
 
 ---
 

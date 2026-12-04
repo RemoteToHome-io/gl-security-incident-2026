@@ -2,6 +2,14 @@
 
 *Added 24 November 2026. Part of [the incident pages](../README.md). Times are UTC.*
 
+*Added 4 December 2026:* GL.iNet now says that the connections from devices to `170.39.226.219`
+between 20 November 19:13 UTC and 21 November 12:57 UTC, the reverse shells included, were its own
+investigation and remediation. The commands that sent the folder check and opened the shells are among
+the requests this page finds missing from the log. So by GL.iNet's statement, a request missing from
+the log does not by itself mark an outside sender, and "the attacker" below is GL.iNet for those
+messages. This page is otherwise left as written. See
+[GL.iNet's timeline of 4 December](gl-statements.md#glinets-timeline-4-december-2026).
+
 ## In short
 
 - **GoodCloud keeps a log of every message each device sent to the cloud, and an owner can read

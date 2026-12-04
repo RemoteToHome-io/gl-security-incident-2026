@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-04 04:25 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-04 19:16 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -32,7 +32,48 @@ partner supporting our common customers.
 
 ## Latest findings
 
+### 4 December 2026: GL.iNet says it ran the root shells to 170.39.226.219 itself
+
+On 4 December GL.iNet published a timeline of the incident ([forum](https://forum.gl-inet.com/t/goodcloud-security-incident-timeline-and-update/73605),
+[site](https://www.gl-inet.com/blogs/blog/goodcloud-security-incident-timeline-and-update-2026-12-04)). In it, GL.iNet says that the connections from devices to `170.39.226.219` between
+20 November 19:13 UTC and 21 November 12:57 UTC, reverse shells included, were "conducted as part of
+our investigation and remediation", and that it "should have communicated this information earlier".
+Until then the address was treated as the attacker's, by these pages and by a GL.iNet staff account
+on 21 November ("the reported malicious IP"). This is GL.iNet's own statement.
+
+Set against our own records:
+
+- **GL.iNet's own notice still calls one of these shells unauthorized.** The security notice on its
+  site, unchanged since its update dated 26 November, cites [our report](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/34) of the root shell
+  to that address that started at 21:40:24 UTC on 20 November as a community report that "documents
+  unauthorized remote command access on a GoodCloud-connected router". That shell started inside
+  GL.iNet's window, on one of its ports.
+- **It accounts for how everything we recovered that went to that address began:** the check for the
+  KVM implant's folders, whose answer went to port 50000, and the root shells on per-router ports. All
+  of it started inside GL.iNet's window, on its ports.
+- **It was done through the router flaw GL.iNet's own notice and timeline describe:** a command placed
+  in the address field of a GoodCloud `virtual_ip_info` message, run as root, with `"id": 1` and no
+  request in GoodCloud's own log. The shells were unencrypted, handed root to whatever answered, and on
+  routers not restarted kept redialling for days after GL.iNet's window closed.
+- **The signs on a router show what they showed:** that a message reached the router's cloud client
+  through that flaw ([the signs](#the-signs-and-what-each-one-means)). GL.iNet's statement changes who
+  it says sent the messages in its window, not what they did or what they left open.
+- **It does not account for three things:** four unlogged commands through the same handler on
+  19 November, a day on which GL.iNet's timeline places unauthorized activity; a command sent through
+  the same handler that calls the KVM implant's server, `66.245.219.252`, on a router that had also
+  received the folder check; and the shell loops still running or redialling the address on 22 and
+  26 November, after the window.
+- **It names two ports that appear nowhere in the connection tables, process lists and memory images
+  we searched:** 5088 ("used for device repair") and 50001.
+
+What we measured on 3 December, below, is what those shells exposed routers to. Our earlier pages are
+left as written, with "attacker" where we wrote it, and carry a dated note.
+[GL.iNet's statement in full, and our comparison](docs/gl-statements.md#glinets-timeline-4-december-2026) · findings G-22 and
+G-23 · [inference 9](docs/inferences.md#inference-9-glinets-statement-of-4-december-accounts-for-what-went-to-17039226219-inside-its-window-and-not-for-three-other-things)
+
 ### 3 December 2026: The remote shell opened routers to anyone on their network path
+
+*Added 4 December 2026:* GL.iNet now says these shells were its own; see the update above.
 
 We tested the attacker's shell loop on our own lab routers, aimed at a reserved test address.
 
@@ -464,6 +505,10 @@ GoodCloud.
 | How it got in | Through GoodCloud's message service and a flaw in the router's cloud client (GL.iNet's statement and our own reading) | **Not shown.** See below |
 | Routers in our data | 25 with a remote shell; the attacker's command on most of the rest | 51 |
 
+*Added 4 December 2026:* GL.iNet now says the connections to `170.39.226.219` on 20 and 21
+November, the reverse shells included, were its own investigation and remediation; the left column
+is as we wrote it. See [4 December](#4-december-2026-glinet-says-it-ran-the-root-shells-to-17039226219-itself).
+
 **What the two timelines have in common is one date:** the flaw in the router's cloud client
 first shipped on 5 December 2024 (R-5). It was there for both. That the 20 November attack used
 it is established. That the older backdoor was installed through it is not: 48 of the first 49
@@ -610,6 +655,11 @@ Full list with sources and evidence in [docs/findings.md](docs/findings.md). The
 | A KVM upgrade to 1.10.3 that keeps the configuration also keeps a boot script and an added SSH key, and the script runs on the new firmware. SSH is on at every boot in 1.10.3 | Verified by us on a test RM1 with harmless stand-ins; see [docs/kvm-firmware.md](docs/kvm-firmware.md) |
 | On the RM1, an upgrade that keeps settings carries the password, SSH keys and `/etc/kvmd/user` across | Verified by us on a test unit |
 
+*Added 4 December 2026:* GL.iNet now says the connections to `170.39.226.219` on 20 and 21
+November, the reverse shells included, were its own investigation and remediation; the rows above
+that call them the attacker's are as we wrote them. See
+[4 December](#4-december-2026-glinet-says-it-ran-the-root-shells-to-17039226219-itself).
+
 ## The signs, and what each one means
 
 Seven different things get called "an indicator" in this incident. They are not equal: some show
@@ -632,6 +682,11 @@ names.
 | **Cloud log entry** | In the device log exported from your GoodCloud account: command responses containing `"astrowarp"` with the id `1`, where ordinary commands carry a 32-character id | Yes, it is kept on GL.iNet's side | The `virtual_ip_info` command was sent to that device, with the time. Reported by three owners (finding R-31); we have not exported such a log ourselves, but the reply text matches what we recovered from routers' memory. *Updated 25 November:* on 24 November we read these entries on the Device Logs page of our own GoodCloud account, in the 260-device cross-section we studied ([docs/goodcloud-device-log.md](docs/goodcloud-device-log.md)) |
 | **Older backdoor** | Extra lines at the top of `/etc/init.d/urandom_seed`, a file `/bin/ulogd`, and an added line in `/lib/upgrade/keep.d/netifd`; when running, processes named `monitord` and `ujaild`. *Updated 30 November 2026:* or `dropbeard`, `nftd` or `mwan3rtmond` in place of `ujaild` ([loader page, section 14](docs/older-backdoor-loader.md#14-observed-live-30-november-2026)) | Yes; its keep-list line is there to carry it through upgrades that keep settings | A separate, earlier compromise, with file dates from September 2025 on. It starts at every boot, reports to its own servers and fetches a remote-control program that runs from memory. See [The older backdoor, step by step](#the-older-backdoor-step-by-step) |
 | **GL.iNet's indicator** | GL.iNet's check for a router is `ps \| grep tmp` over SSH (or search for `tmp/.log` in LuCI under Status → Processes); a hit is a line containing `crond -i /tmp/.log`. On a KVM it is `ps -aux \| grep tmp` (`ps -a \| grep tmp` on the RMQ1). All four are in [GL.iNet's own checks](#glinets-own-checks) | Not known to us | The one sign GL.iNet's notice tells owners to look for. It is reported to be a false name that the KVM implant's helper writes over its own process ([docs/gl-helper-implant.md](docs/gl-helper-implant.md)). We have not found it on any router |
+
+*Added 4 December 2026:* GL.iNet now says the connections from devices to `170.39.226.219` on
+20 and 21 November, the reverse shells included, were its own investigation and remediation. What each
+sign shows is unchanged; where this section says "the attacker", that is GL.iNet by its own statement
+for the messages in its window. See [4 December](#4-december-2026-glinet-says-it-ran-the-root-shells-to-17039226219-itself).
 
 How to read a combination:
 
