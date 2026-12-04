@@ -29,7 +29,9 @@ at 18:06 UTC our test router, which runs the older backdoor's loader, asked for 
 on the held domain `adguardns.org`, was told it does not exist, and five seconds later used the same
 name on `adguardns.com` instead. It then received about 3 MB from a Cloudflare address. That is 12
 days after these names were first reported to Cloudflare, and 6 days after our own report. A hold on
-one domain does not stop the loader.** [Update of 4 December](#update-4-december-2026).
+one domain does not stop the loader.** *Updated 20:10 UTC:* **nor the second stage. Two hours after its
+check-in name on `adguardns.org` failed, it used the same name on `adguardns.com`, through Cloudflare,
+and its check-in was answered.** [Update of 4 December](#update-4-december-2026).
 
 **Do not contact these servers yourself, and do not run anything taken from an infected router.**
 You do not need to: everything below can be reported from this page and from your own router's
@@ -399,6 +401,12 @@ What this shows:
   `up.adguardns.org` and got no address. When we read the router at 18:32 UTC it was still running,
   with no network connection open. Whether it later tries again, or tries the `.com` name, we have
   not yet seen.
+
+  *Updated 4 December 2026, 20:10 UTC:* it tried again, and the hold only delayed it. At 20:06:17 UTC,
+  7,200 seconds after the failed lookup, the second stage asked DNS for `up.adguardns.com` and got two
+  addresses, both Cloudflare's. At 20:06:18 it connected over HTTPS to one of them and the server
+  answered its check-in. So a hold on one domain delays the second stage by two hours; it does not stop
+  it while the other domain still resolves. One observation, on one test router.
 
 Read again on 4 December between 18:44 and 18:45 UTC, the same way as on 3 December: `adguardns.org`
 is still on client hold; `adguardns.com`, `openwrt-project.org` and `lede-openproject.org` still have
