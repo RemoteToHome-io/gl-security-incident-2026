@@ -20,6 +20,13 @@ and no longer resolve: `adguardns.org`, `adxinsight.com` and `adsanalypro.com`. 
 names still point to Cloudflare, 11 days after the names were first reported to Cloudflare.**
 [Update of 3 December](#update-3-december-2026).
 
+*Update, 4 December 2026:* **the backdoor still reaches its servers through Cloudflare. On 4 December
+at 18:06 UTC our test router, which runs the older backdoor's loader, asked for its first server name
+on the held domain `adguardns.org`, was told it does not exist, and five seconds later used the same
+name on `adguardns.com` instead. It then received about 3 MB from a Cloudflare address. That is 12
+days after these names were first reported to Cloudflare, and 6 days after our own report. A hold on
+one domain does not stop the loader.** [Update of 4 December](#update-4-december-2026).
+
 **Do not contact these servers yourself, and do not run anything taken from an infected router.**
 You do not need to: everything below can be reported from this page and from your own router's
 evidence.
@@ -356,6 +363,49 @@ contact any of the servers.
   other pair, on `adguardns.com`, still resolves. The second group keeps two of its three download
   names (`cdn.lede-openproject.org`, `cdn.openwrt-project.org`) and has lost its only check-in name,
   `up.adsanalypro.com`.
+
+## Update, 4 December 2026
+
+### The loader moves to the domain that is not held, and still gets its malware through Cloudflare
+
+Our test router runs the older backdoor's loader, as in our test of 30 November (above). On
+4 December 2026 it ran by itself, about six minutes after the router was switched on. Read from the
+capture on the router's own network segment:
+
+| Time (UTC) | What the router did | Answer |
+|---|---|---|
+| 18:06:06 | asked DNS for `cdn.adguardns.org` | does not exist (NXDOMAIN) |
+| 18:06:11 | asked DNS for `cdn.adguardns.com` | 2 addresses, both Cloudflare's |
+| 18:06:11 to 18:06:12 | HTTPS to one of them | about 3.5 kB came back |
+| 18:06:12 to 18:06:16 | HTTPS to the other | about 3 MB came back |
+| 18:06:17 | the second stage asked DNS for `up.adguardns.org` | does not exist (NXDOMAIN) |
+
+Both addresses fall in the ranges Cloudflare publishes as its own
+([cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4), read 4 December 18:35 UTC).
+
+What this shows:
+
+- **Holding one domain does not stop the loader.** When the `.org` name did not exist, it tried the
+  same name on `.com` five seconds later and carried on.
+- **Cloudflare still carries the malware.** The download came through Cloudflare's network on
+  4 December, 12 days after the names were first reported to Cloudflare (22 November, by others;
+  Reported above) and 6 days after our own report (28 November). This answers the open question in
+  the update of 3 December.
+- **The hold did stop one step.** After the download, the second stage asked only for
+  `up.adguardns.org` and got no address. When we read the router at 18:32 UTC it was still running,
+  with no network connection open. Whether it later tries again, or tries the `.com` name, we have
+  not yet seen.
+
+Read again on 4 December between 18:44 and 18:45 UTC, the same way as on 3 December: `adguardns.org`
+is still on client hold; `adguardns.com`, `openwrt-project.org` and `lede-openproject.org` still have
+no hold; and the four server names on them, `cdn.adguardns.com`, `up.adguardns.com`,
+`cdn.lede-openproject.org` and `cdn.openwrt-project.org`, still point to Cloudflare addresses
+(Cloudflare's and Google's resolvers).
+We did not re-read the registry records of `adxinsight.com` and `adsanalypro.com`; their server
+names still do not exist.
+
+If you report these names, you can add that on 4 December the backdoor's own request through
+Cloudflare was answered with its malware.
 
 ## Limits
 
