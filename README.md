@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-04 19:16 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-04 19:29 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -70,6 +70,16 @@ What we measured on 3 December, below, is what those shells exposed routers to. 
 left as written, with "attacker" where we wrote it, and carry a dated note.
 [GL.iNet's statement in full, and our comparison](docs/gl-statements.md#glinets-timeline-4-december-2026) · findings G-22 and
 G-23 · [inference 9](docs/inferences.md#inference-9-glinets-statement-of-4-december-accounts-for-what-went-to-17039226219-inside-its-window-and-not-for-three-other-things)
+
+### 4 December 2026: The KVM implant on routers, from the community check's data: two debug installs
+
+We read all 6,621 anonymous reports sent by the community check up to 4 December. Two come from routers
+that carry the KVM implant ("gl-helper"): a GL-AXT1800 on 4.8.2, where it was running beside the
+20 November remote shell, and a GL-MT6000 on 4.11.0. Both hold the installer's debug log, which the
+installer writes only when run with `--debug`, and which none of the 166 KVM reports with the implant
+holds. On KVMs the implant appears in reports from about 94 devices. These reports are anonymous and
+unverified. [What they show](docs/gl-helper-implant.md#update-4-december-2026-two-router-reports-in-the-community-checks-data) · findings R-67 and R-68 ·
+[inference 10](docs/inferences.md#inference-10-on-routers-the-kvm-implant-was-installed-by-hand-with-its-debug-log-on-not-deployed)
 
 ### 3 December 2026: The remote shell opened routers to anyone on their network path
 

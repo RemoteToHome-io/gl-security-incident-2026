@@ -11,6 +11,11 @@ the named forum user; RemoteToHome has not run or recovered these samples itself
 checked ourselves is marked as ours where it stands. *Corrected 25 November 2026: this said one
 item, in the last section; our own lookups and tests are now in several places on the page.*
 
+*Updated 4 December 2026:* this said we knew of no report of the implant's files on a router.
+The community check's report data now holds two: one GL-AXT1800 and one GL-MT6000, each in a single
+anonymous report, and both with the installer's debug log. See
+[the update below](#update-4-december-2026-two-router-reports-in-the-community-checks-data).
+
 The analysis is of an installer named `ni.sh` and of three downloaded files: `gl-helper` (the main
 implant), a helper tool called `gb`, and a small downloader. It was done by reading the files as
 text (static analysis). No one ran the malware. The implant's own network code is packed, so some of
@@ -472,6 +477,47 @@ was seen was the cloud command that searches for the implant's folders and repor
 general dashboard count from GL.iNet staff of "19 with `gl-helper` malware indicators"
 ([post 55](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/55)) that
 did not say which were routers and which were KVMs. If that changes, this page should be updated.
+
+### Update, 4 December 2026: two router reports in the community check's data
+
+The [community check](https://github.com/admonstrator/glinet-csa-2026-01) can send an anonymous report of what it found to its maintainer's
+collection, and we have read access to the collected data. We read all of it on 4 December 2026
+between 19:17 and 19:23 UTC: 6,621 reports received between 21 November 16:53 UTC and 4 December 19:15 UTC, 5,497
+from routers and 1,088 from KVMs. A report holds the model, the firmware, the time of the check, the
+uptime, the list of what the check found, and the remote shell's times if there is one. It holds no
+device identifier. Anyone can send a report and none is verified, so everything in this section is
+**Reported**: we have not seen these devices.
+
+Two reports from routers show the implant:
+
+| | Report 1 | Report 2 |
+|---|---|---|
+| Router | GL-AXT1800, firmware 4.8.2 | GL-MT6000, firmware 4.11.0 |
+| Checked | 26 November | 24 November |
+| Implant files | in both `/etc/glinet/.cache` and `/etc/config/.gl`: `gl-helper`, `gb`, `run.sh`, `watch.sh`, `wake.sh`, with `boot.sh` in the second and `.u` in the first; `/bin/netstat` replaced; references in the crontab and in `/etc/rc.local` | only `/userdata/.gl/install.log` and `/userdata/.gl/loader` |
+| Implant process | running, from `/etc/glinet/.cache/gl-helper` | a process the check flags as the implant, whose program is `/bin/busybox` |
+| `install.log` | yes | yes |
+| The 20 November attack | the remote shell, started at 20:47 UTC on 20 November and still running, and a connection to `170.39.226.0/24` | no trace of it |
+
+- **Each router sent this one report only.** No other report has the same model, firmware and start
+  time (our matching; the data has no device identifier).
+- **`install.log` is the installer's debug log,** written only when it is run with `--debug`
+  (rdizzie, [post 90](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/90)). It is in both router reports and in none of the 166 KVM reports that
+  show implant files.
+- **On KVMs:** 166 of the 1,088 KVM reports show implant files, from about 94 devices out of about 765,
+  and in 18 reports, from about 10 devices, the implant was running. Device counts are ours, grouping
+  reports by model, firmware and start time.
+
+**Measured by us, the same day:** the installer is reported to start the implant with `setsid`
+([post 90](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/90)). On our GL-AXT1800 on firmware 4.8.4 there is no such command: `setsid` gives
+"not found", exit code 127, and the router's BusyBox has no `setsid` applet (checked 4 December
+19:23 UTC). Report 1's implant was running anyway, on 4.8.2, a version we did not check. So either the
+installer has a way to start it that the public description does not show, or it was started by hand.
+
+What this changes: the implant can be on a router, and run there. In this data it appears on two
+routers, each time installed with its debug log on, which is how it appears on none of the KVMs. It
+does not show who installed it, or how. Our reasoning on this is
+[inference 10](inferences.md#inference-10-on-routers-the-kvm-implant-was-installed-by-hand-with-its-debug-log-on-not-deployed).
 
 ---
 

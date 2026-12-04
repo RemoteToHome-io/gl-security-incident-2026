@@ -607,6 +607,49 @@ We make no claim about who the attacker is.
 
 ---
 
+## Inference 10. On routers the KVM implant was installed by hand, with its debug log on, not deployed
+
+*Added 4 December 2026.*
+
+**In one sentence:** the two routers in the community check's data that carry the implant were each
+given it by someone running the installer in debug mode, which is not how it reached any KVM in the
+same data.
+
+### The facts it rests on
+
+- Two router reports, of 5,497, show the implant, each the only report from that router (R-67).
+- Both carry `install.log`, which the installer writes only when run with `--debug`
+  ([post 90](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/90),
+  Reported). None of the 166 KVM reports with implant files carries it.
+- The installer's reported start command, `setsid`, is absent on the GL-AXT1800 we checked (R-68), yet
+  the implant was running on the GL-AXT1800 in the data.
+- The GL-AXT1800's report also shows the remote shell of 20 November, open from 20:47 UTC. The GL-MT6000's
+  shows no trace of the 20 November command.
+- No message we recovered from routers' memory installs anything
+  ([attacker messages](attacker-messages.md)).
+
+### What this makes more likely
+
+- That on these two routers the installer was run by a person, in debug mode, rather than sent out as
+  it was to KVMs.
+- That on the GL-AXT1800 the implant was started by a route other than the one described, or by hand.
+
+### What it does not tell us
+
+Who ran it, or how they reached the router. The GL-AXT1800's open remote shell is one way in; it is
+not shown to be the one used. GL.iNet says the connections to `170.39.226.219` in its window of 20 and
+21 November, the reverse shells included, were its own (G-22); the report does not show what passed
+through that shell. The GL-MT6000 shows no remote shell. Testing by the owner or by a researcher
+would also leave a debug log. We make no claim about who the attacker is.
+
+### What would settle it
+
+- The two owners' own records of those routers.
+- The installer's full text, to see whether any version writes `install.log` without `--debug`.
+- A record of what was typed into the GL-AXT1800's remote shell.
+
+---
+
 ## How this page is kept
 
 An inference is removed or rewritten when a fact settles it, with a dated note saying which fact.
