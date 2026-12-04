@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-04 23:21 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-04 23:26 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -71,6 +71,16 @@ Set against our own records:
   in the address field of a GoodCloud `virtual_ip_info` message, run as root, with `"id": 1` and no
   request in GoodCloud's own log. The shells were unencrypted, handed root to whatever answered, and on
   routers not restarted kept redialling for days after GL.iNet's window closed.
+- **GL.iNet's own use shows that its cloud fix did not close the router flaw.** GL.iNet dates its fix
+  of the cloud side, a "configuration error in message authorization", to 05:44 UTC on 20 November.
+  From 19:13 UTC that evening its own commands ran as root through the router flaw. The cloud fix
+  changed who may send through GoodCloud, not what a router runs: on a router without the security
+  firmware (released from 23 November, by GL.iNet's timeline), a command placed in that message field
+  still runs as root when it arrives through GoodCloud.
+  Nor did GL.iNet's commands come through GoodCloud's normal, logged way of sending: like the four
+  commands of 19 November, they left no request in GoodCloud's own log, where a command GoodCloud
+  sends normally leaves one. GL.iNet has not said how it sent them: through its own administrator
+  access to the message service, or through the same gap it says it closed at 05:44.
 - **The signs on a router show what they showed:** that a message reached the router's cloud client
   through that flaw ([the signs](#the-signs-and-what-each-one-means)). GL.iNet's statement changes who
   it says sent the messages in its window, not what they did or what they left open.

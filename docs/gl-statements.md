@@ -421,6 +421,16 @@ That is GL.iNet's own statement.
   by AstroWarp/SD-WAN among the routes by which unauthorized commands could reach devices, and its
   notice links GL.iNet's own report of that flaw: command injection through the `virtual_ip_info`
   field.
+- **The cloud fix did not close the router flaw.** GL.iNet dates its correction of GoodCloud's
+  messaging service to 20 November 05:44 UTC; its notice calls that a "configuration error in message
+  authorization", and the router's handling of `virtual_ip_info` "a separate AstroWarp/SD-WAN
+  input-handling flaw". By its own statement, its commands then ran through that router flaw from
+  19:13 UTC. So after 05:44 a command sent through GoodCloud still ran as root on routers without the
+  security firmware, which GL.iNet's timeline dates from 23 November 00:43 UTC.
+  And those commands, like the four of 19 November, left no request in GoodCloud's own log,
+  where a command GoodCloud sends normally leaves one ([the log](goodcloud-device-log.md)). The
+  statement does not say how GL.iNet sent them: through its own administrator access to the message
+  service, or through the same gap it says it closed at 05:44.
 - **Before its window.** Four commands reached devices through the same handler on 19 November,
   08:48:57 to 09:33:36 UTC, the last with `"id": 1`; none was in GoodCloud's log as a request
   ([the log](goodcloud-device-log.md#19-november-the-first-calls)). GL.iNet's timeline places
