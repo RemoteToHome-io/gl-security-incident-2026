@@ -513,6 +513,10 @@ Two reports from routers show the implant:
 "not found", exit code 127, and the router's BusyBox has no `setsid` applet (checked 4 December
 19:23 UTC). Report 1's implant was running anyway, on 4.8.2, a version we did not check. So either the
 installer has a way to start it that the public description does not show, or it was started by hand.
+*Corrected 5 December 2026:* the missing `setsid` does not show that the implant cannot be installed and
+run on a router. By the published analysis ([post 90](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/90)) only starting the program uses it (in the
+installer and its two watchdog scripts), not writing the files; a router has other ways to start a program (`start-stop-daemon` is on our GL-AXT1800
+4.8.4, checked 5 December 23:21 UTC); and report 1 shows the implant running.
 
 What this changes: the implant can be on a router, and run there. In this data it appears on two
 routers, each time installed with its debug log on, which is how it appears on none of the KVMs. It

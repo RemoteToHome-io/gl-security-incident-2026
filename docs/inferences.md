@@ -622,7 +622,9 @@ same data.
   ([post 90](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/90),
   Reported). None of the 166 KVM reports with implant files carries it.
 - The installer's reported start command, `setsid`, is absent on the GL-AXT1800 we checked (R-68), yet
-  the implant was running on the GL-AXT1800 in the data.
+  the implant was running on the GL-AXT1800 in the data. *Corrected 5 December 2026:* the missing
+  command does not show that the implant cannot run on a router; a router has other ways to start a
+  program.
 - The GL-AXT1800's report also shows the remote shell of 20 November, open from 20:47 UTC. The GL-MT6000's
   shows no trace of the 20 November command.
 - No message we recovered from routers' memory installs anything

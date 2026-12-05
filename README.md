@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-04 23:26 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-05 23:26 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -52,7 +52,10 @@ Set against our own records:
   the implant installed the way it was on KVMs: on routers, the only installs in this data are those
   two debug runs, by our reading deliberate test installs rather than infections in the wild
   ([inference 10](docs/inferences.md#inference-10-on-routers-the-kvm-implant-was-installed-by-hand-with-its-debug-log-on-not-deployed)). The command the installer is reported to start the implant with does not
-  exist on the GL-AXT1800 we checked, though it was running on one of the two. That one, a GL-AXT1800,
+  exist on the GL-AXT1800 we checked, though it was running on one of the two. *Corrected 5 December
+  2026:* that missing command does not show that the implant cannot be installed and run on a router:
+  by the published analysis only the start uses it, a router has other ways to start a program, and one
+  of the two reports shows it running. That one, a GL-AXT1800,
   also had a remote shell, opened at 20:47 UTC on 20 November: inside the window in which GL.iNet says
   the shells were its own. What was typed into it is not recorded; the other router shows no trace of
   the 20 November command at all. Alongside that search, root shells were opened on customers' routers
