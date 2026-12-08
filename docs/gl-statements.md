@@ -682,6 +682,7 @@ GL.iNet staff, and is not listed here.
 | 2026-12-04 01:59:04 | bruce | To the user who asked about reports of "another kind of breach that started a year earlier": "We communicated with community representatives and performed internal confirmation. This issue was identified jointly with community members." It links our page on the older backdoor's loader as "the community announcement" GL.iNet acknowledges (edited 02:00:03). GL.iNet's site notice has linked the same page since its update dated 26 November (above); what is new here is GL.iNet's statement that it confirmed the issue internally. | [73056/314](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/314) |
 | 2026-12-04 02:04:23 | bruce | To a user whose GoodCloud had been switched on but never set up, and was now gone: "Concerning the gl-helper event: if the router GoodCloud is not enabled, there is no risk of being impacted by an attack." Suggests the community script, or upgrading to the latest firmware without it, "since regardless of the inspection results you will ultimately need to update the firmware." Not covered by it: the older backdoor, whose entry route is not known, and a router where GoodCloud was switched on before 20 November. | [73056/315](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/315) |
 | 2026-12-04 09:06:55 | bruce | Opens the topic "GoodCloud Security Incident: Timeline and Update", the same text as a new page on GL.iNet's site: GL.iNet's timeline of the incident, and its statement that connections from devices to `170.39.226.219` between 20 November 19:13 and 21 November 12:57 UTC, reverse shells included, were its own investigation and remediation. See [its entry](#glinets-timeline-4-december-2026). | [73605/1](https://forum.gl-inet.com/t/goodcloud-security-incident-timeline-and-update/73605/1) |
+| 2026-12-07 07:38:58 | bruce | To a user who asked whether the commands behind two replies with `"id": 1` from a GL-MT2500 on 21 November, with no request in GoodCloud's log, were sent by GL.iNet or by the attacker: "This command was executed by us." GL.iNet used it "solely to investigate affected customer devices" and, where it found an infection, to "immediately stop the trojan from running and remediate the device". The flaw "has been addressed in the latest firmware", after which "shell access is no longer available to anyone". *Updated 8 December 2026:* the post was edited on 8 December at 06:12:18 UTC (its second version), removing the paragraph that says GL.iNet sent the command and why; the two paragraphs after it, on the firmware and the community scripts, are unchanged. The removed paragraph is in all 14 of our copies from 7 December 16:57 UTC to 8 December 05:03 UTC; see [Changes](#changes). | [73056/320](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/320) |
 
 ### Changes
 
@@ -697,6 +698,20 @@ Where a later staff post changes or contradicts an earlier one:
   ([73056/108](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/108)).
   On 4 December GL.iNet said that connections to that address between 20 November 19:13 and
   21 November 12:57 UTC, reverse shells included, were its own ([its entry](#glinets-timeline-4-december-2026)).
+
+- **"This command was executed by us", then removed.** *Added 8 December 2026.* On 7 December bruce
+  answered a user's question about two replies with `"id": 1` from a GL-MT2500 on 21 November, at
+  03:01:48 and 06:14:11 UTC by the user's account: GL.iNet had sent the command, to investigate
+  affected devices and remediate infected ones. On 8 December at 06:12 UTC the post was edited and
+  that paragraph removed; the forum shows no edit reason
+  ([73056/320](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/320)).
+  Both times fall inside the window of GL.iNet's timeline of 4 December, 20 November 19:13 to
+  21 November 12:57 UTC. That timeline's confirmation covers device connections to `170.39.226.219`
+  on the ports it lists and "applies only to the activity identified by these details"; its text uses
+  the word "commands" three times, each for unauthorized commands
+  ([its entry](#glinets-timeline-4-december-2026)). The timeline was unchanged in our copies of
+  8 December 23:38 UTC: the forum post still at its first version, the text of the site page
+  identical to our copy of 4 December.
 
 - **"Safe / healthy" versus "the quick check is not enough."** Early on, bruce replied to users that
   a clean `ps | grep tmp` meant "safe" / "not compromised"
@@ -753,7 +768,8 @@ created 21 November 18:47 UTC and edited 22 November 00:24 UTC).* *Extended on 3
 with every staff post in the same topics from our copy of 28 November 04:32 UTC to our copy of
 30 November 03:01 UTC: six posts, all made on 30 November, listed by creation time.* *Extended
 again on 30 November 2026 with every staff post in the same topics up to our copy of 30 November
-10:01 UTC: three more.*
+10:01 UTC: three more.* *8 December 2026: post 73056/320 and its edit added on their own; the
+list is not complete for staff posts after 30 November 10:01 UTC.*
 
 ## What the notice has not said in any version we hold
 
