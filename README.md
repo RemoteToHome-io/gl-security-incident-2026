@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-09 04:34 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-09 08:16 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -1226,6 +1226,13 @@ over HTTPS, and nothing about security. GL.iNet's
 [security advisories page](docs/gl-statements.md#the-security-advisories-page) gives 4.11.3 as
 the resolved version for both models; its notice still gives 4.11.2. **We have not read 4.11.3.**
 Everything below about 4.11.2 and its clean-up is about 4.11.2 only.
+
+*Updated 9 December 2026:* we have now read the cloud client in the GL-MT3000 4.11.3 image. The
+program that receives and hands on cloud commands, and 38 of its 39 command modules, have the same
+instructions as in 4.11.2, so what the next entry says about the command channel holds for 4.11.3:
+the router still carries out a cloud command without checking who sent it. What changed: three
+more AstroWarp commands now check their input. One model, a reading of the compiled program, not a
+test; it does not cover the clean-up. Details: [open weaknesses, item 1](docs/open-weaknesses.md#1-the-cloud-channel-can-do-much-more-than-the-one-command-that-was-abused) and finding R-47.
 
 ### 27 November 2026: The fix closes the hole that was used. It does not put a lock on the router
 

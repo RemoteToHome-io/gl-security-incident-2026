@@ -11,6 +11,10 @@ files of the cloud client's package are the same as in 4.11.1, so what this page
 GL-MT3000 4.11.1 cloud client holds for 4.11.2 as well. We have not re-read anything else on this
 page in the new builds.
 
+*Added 9 December 2026:* we read the GL-MT3000 4.11.3 cloud client against 4.11.2 (item 1). The one
+module that changed is the AstroWarp module, so item 5, which is about a function in it, has not
+been re-read in 4.11.3. Items 2 to 4, 6 and 7 were not re-read in it either.
+
 One further weakness is not on this page. We reported it to GL.iNet on 22 November 2026 and told
 them we would withhold it until it is fixed. Everything else we know is here.
 
@@ -55,6 +59,15 @@ same in 4.11.0 and in 4.11.2, the second fixed build. What changed is inside the
 attack abused, which now checks its input. Every other command and setting is handed on as
 before, with no signature, binding or switch checked first. One model, read as a listing of the
 compiled program's instructions; not a test.
+
+*Added 9 December 2026.* The same holds for 4.11.3 on the GL-MT3000 (cloud package build
+git-2026.327), read against 4.11.2 the same way. The three steps, and 38 of the 39 command modules,
+have the same instructions as in 4.11.2. The one module that changed is AstroWarp's: three more of
+its commands, `net_config`, `stop_sdwan_net` and `server_latency_detection`, now pass their input
+through the checker, which gains rules named `ipv4_host`, `ipv6_host`, `ip_address_list`,
+`base64_key_32`, `unsigned_integer`, `dns_server` and `endpoint` (names only; their bodies were not
+read). Still no signature, binding or switch is checked before a command runs. One model, read as
+a listing of the compiled program's instructions; not a test.
 
 So the router relies on one thing: that nobody but GL.iNet can publish to its topic. On
 20 November someone else could.
