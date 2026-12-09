@@ -796,6 +796,20 @@ of 27 November promises a report with the full findings once the scope is known,
 time window, the number of devices, what the malicious software does and how the older backdoor
 was installed are still not stated in any statement we hold.
 
+*Added 9 December 2026:* about GL.iNet's statement of 4 December that the connections to
+`170.39.226.219` in its window, the reverse shells included, were its own investigation and
+remediation ([its entry](#glinets-timeline-4-december-2026)). No statement we hold says:
+
+- Why it used reverse shells to a separate server, rather than GoodCloud's own remote terminal or
+  the commands that call the router's management interface.
+- Why the commands that started those shells went through the same router flaw as the attack, in
+  `virtual_ip_info` messages with `"id": 1` that left no request in GoodCloud's own log, rather
+  than as commands that GoodCloud sends and logs ([set against our own
+  records](#set-against-our-own-records)).
+- Who controlled the server at `170.39.226.219` that received the shells, and whether only
+  GL.iNet staff had access to it.
+- What was run on the routers through those shells, and, if it was a script, its text.
+
 ## How this record is kept
 
 When the notice changes, we add the new version here with the forum's edit time and the time we
