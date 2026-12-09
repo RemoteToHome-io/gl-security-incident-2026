@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-09 10:26 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-09 10:30 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -51,17 +51,18 @@ GoodCloud's message service letting only GL.iNet send. If anyone else could send
 
 - set the router's root password;
 - call any function of the router's own management interface (`/rpc`), without logging in;
-- make the router start its remote-terminal program towards a server they name;
+- make the router start its remote-terminal program towards a server they name: a connection out to
+  them that offers the router's login, whose password the first bullet lets them set;
 - replace the router's list of firewall rules with rules that let traffic in from the internet side.
 
-*Added later on 9 December 2026:* **Where the trust sits.** Binding a router to GoodCloud is the
-owner's step: it is started from the router's own web Admin Panel and completed by logging in on the
-GoodCloud website ([GL.iNet's guide](https://docs.gl-inet.com/router/en/4/interface_guide/cloud/)).
-After that, the router itself puts no check between GoodCloud and these root-level actions. It does
-not ask for its own password, and it does not check whether it is still bound; it acts on whatever
-arrives while GoodCloud is switched on and connected (finding R-47). The only protection against
-misuse of the channel, by a rogue GoodCloud administrator or by anyone else able to send on it, as
-on 20 November, is whatever controls GL.iNet has built into its cloud platform.
+**Where the trust sits.** Binding a router to GoodCloud is the owner's step: it is started from the
+router's own web Admin Panel and completed by logging in on the GoodCloud website ([GL.iNet's
+guide](https://docs.gl-inet.com/router/en/4/interface_guide/cloud/)). After that, the router itself
+puts no check between GoodCloud and these root-level actions. It does not ask for its own password,
+and it does not check whether it is still bound; it acts on whatever arrives while GoodCloud is
+switched on and connected (finding R-47). The only protection against misuse of the channel, by a
+rogue GoodCloud administrator or by anyone else able to send on it, as on 20 November, is whatever
+controls GL.iNet has built into its cloud platform.
 
 If you do not need GoodCloud, switch it off on the router itself: that takes the router off this
 channel. One model, read in the compiled program, not tested on a device. The full list:
