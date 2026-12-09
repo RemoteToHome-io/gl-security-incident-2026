@@ -33,6 +33,10 @@ one domain does not stop the loader.** *Updated 20:10 UTC:* **nor the second sta
 check-in name on `adguardns.org` failed, it used the same name on `adguardns.com`, through Cloudflare,
 and its check-in was answered.** [Update of 4 December](#update-4-december-2026).
 
+*Update, 9 December 2026:* **the same as on 4 December. The same four server names still
+point to Cloudflare, 17 days after they were first reported to Cloudflare; their three domains have no
+hold. The other four still do not exist.** [Update of 9 December](#update-9-december-2026).
+
 **Do not contact these servers yourself, and do not run anything taken from an infected router.**
 You do not need to: everything below can be reported from this page and from your own router's
 evidence.
@@ -418,6 +422,30 @@ names still do not exist.
 
 If you report these names, you can add that on 4 December the backdoor's own request through
 Cloudflare was answered with its malware.
+
+## Update, 9 December 2026
+
+### Four names still behind Cloudflare, four still held
+
+Read on 9 December 2026: the registries' own records (RDAP) between 03:05:24 and 03:05:26 UTC, and the
+eight server names in public DNS (Cloudflare's and Google's resolvers) at 03:05 UTC; at 07:32 UTC each name
+still resolved, or still did not, as at 03:05. We did not contact any of the servers.
+
+| Domain | Server names | Registrar | Registry status | Server names in DNS |
+|---|---|---|---|---|
+| `adguardns.com` | `cdn.`, `up.` | NameCheap | no hold | point to Cloudflare |
+| `openwrt-project.org` | `cdn.` | NameCheap | no hold | points to Cloudflare |
+| `lede-openproject.org` | `cdn.` | GoDaddy | no hold | points to Cloudflare |
+| `adguardns.org` | `cdn.`, `up.` | Name.com | **client hold** | do not exist (NXDOMAIN) |
+| `adxinsight.com` | `cdn.` | Name.com | **client hold** | does not exist (NXDOMAIN) |
+| `adsanalypro.com` | `up.` | Name.com | **client hold** | does not exist (NXDOMAIN) |
+
+- The addresses returned for the four names that resolve are all in the ranges Cloudflare publishes as
+  its own ([cloudflare.com/ips-v4](https://www.cloudflare.com/ips-v4), read 9 December 03:05 UTC).
+- The names were first reported to Cloudflare on 22 November (by others; Reported above) and by us on
+  28 November: 17 and 11 days before this check.
+- This check shows only that the names still resolve. The last server answer to the backdoor that this
+  page records is that of 4 December (above). We have not tested the servers since.
 
 ## Limits
 

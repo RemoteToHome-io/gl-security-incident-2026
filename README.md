@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-09 08:16 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-09 09:59 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -31,6 +31,42 @@ partner supporting our common customers.
 [all findings](docs/findings.md)
 
 ## Latest findings
+
+### 9 December 2026: What the fix closed, and the trust in GoodCloud that it leaves in place
+
+GL.iNet describes two fixes. On 20 November it blocked the attack path on the cloud side (GL
+statement: "We blocked the identified attack path on November 20"; we cannot check the cloud side).
+Its security firmware fixed the router command that path used, and that we have checked:
+`virtual_ip_info` now checks its input before it builds anything (read on the GL-MT3000 4.11.1,
+finding R-19; the check is still called in 4.11.2 and 4.11.3). What neither fix changes is how far
+the router trusts GoodCloud. The part of the router's cloud program that receives a command and
+hands it on is the same as before, and does not do the first two things
+[we suggested on 23 November](docs/open-weaknesses.md#what-would-close-these): signed commands, and
+refusing commands when the device is not bound or its owner has not allowed them. In the latest
+GL-MT3000 release, 4.11.3, which we read on 9 December, the router still carries out any command
+that reaches it through GoodCloud without checking who sent it: no signature, no account check, and
+none of the router's own remote-access switches consulted (finding R-47). Its safety rests on
+GoodCloud's message service letting only GL.iNet send. If anyone else could send on it again, as on
+20 November, the same channel would still let them:
+
+- set the router's root password;
+- call any function of the router's own management interface (`/rpc`), without logging in;
+- make the router start its remote-terminal program towards a server they name;
+- replace the router's list of firewall rules with rules that let traffic in from the internet side.
+
+If you do not need GoodCloud, switch it off on the router itself: that takes the router off this
+channel. One model, read in the compiled program, not tested on a device. The full list:
+[open weaknesses, item 1](docs/open-weaknesses.md#1-the-cloud-channel-can-do-much-more-than-the-one-command-that-was-abused).
+
+### 9 December 2026: Four of the older backdoor's eight server names are still up
+
+`cdn.adguardns.com`, `up.adguardns.com`, `cdn.openwrt-project.org` and `cdn.lede-openproject.org` still
+point to Cloudflare on 9 December, 17 days after they were first reported to Cloudflare, and their
+domains have no hold at the registrars, NameCheap and GoDaddy. The domains of the other four names were
+on hold at Name.com on 3 December and still are, and those names do not resolve. We checked only that
+the names resolve; the last server answer to the backdoor that our pages record is that of 4 December,
+through Cloudflare.
+[The check, and how to report them](docs/takedown.md#update-9-december-2026).
 
 ### 4 December 2026: GL.iNet says it ran the root shells to 170.39.226.219 itself
 

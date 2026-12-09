@@ -84,6 +84,12 @@ What the same channel offers besides the abused command, in that build:
 | `security` module | Adds or removes firewall rules that accept traffic from the internet side (*names only; body not read*). *27 November 2026: now read in the GL-MT3000 4.11.2 build.* It is a setting, not a command. Writing it removes every rule in the list that the router's own firewall function manages and adds one rule for each entry in the message, each set to accept traffic coming from the internet side |
 | `rtty_run` (item 2) | Opens a remote terminal session to a host named in the message |
 
+*Added 9 December 2026:* four of the rows above were read again in the GL-MT3000 4.11.3 cloud client:
+the password setting (`system.lua`, source lines 54 to 102, which pipes the value to
+`passwd -a sha256`), `base.rpc` and `base.cmd` (`base.lua`), the `security` setting (`security.lua`)
+and `rtty_run` (`goodcloud.lua`, which passes the message to the router's own remote-terminal
+module). The table's other rows and item 2 were not re-read in 4.11.3.
+
 The fix validates the fields of `virtual_ip_info` and two neighbouring commands. It does not
 change this design. Whoever can publish to a device's topic can still use every row above.
 
