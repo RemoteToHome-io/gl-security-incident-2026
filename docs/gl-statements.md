@@ -798,7 +798,7 @@ was installed are still not stated in any statement we hold.
 
 *Added 9 December 2026:* about GL.iNet's statement of 4 December that the connections to
 `170.39.226.219` in its window, the reverse shells included, were its own investigation and
-remediation ([its entry](#glinets-timeline-4-december-2026)). No statement we hold says:
+remediation ([its entry](#glinets-timeline-4-december-2026)). **No statement we hold yet answers:**
 
 - Why it used reverse shells to a separate server, rather than GoodCloud's own remote terminal or
   the commands that call the router's management interface.
