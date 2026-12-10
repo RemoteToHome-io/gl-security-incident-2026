@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-10 21:28 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-10 23:22 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -54,6 +54,9 @@ GoodCloud's message service letting only GL.iNet send. If anyone else could send
 - make the router start its remote-terminal program towards a server they name: a connection out to
   them that offers the router's login, whose password the first bullet lets them set;
 - replace the router's list of firewall rules with rules that let traffic in from the internet side.
+
+*Updated 10 December 2026:* the same holds for 4.11.4 and 4.11.5, read on the GL-MT3000 and the
+GL-MT6000 ([fixed firmware](#10-december-2026-4114-for-the-gl-mt3000-and-gl-mt6000)).
 
 **Where the trust sits.** Binding a router to GoodCloud is the owner's step: it is started from the
 router's own web Admin Panel and completed by logging in on the GoodCloud website ([GL.iNet's
@@ -1263,6 +1266,24 @@ that access at the other end.
 8. Check the computers behind the device. For a KVM, check the computer it was attached to.
 
 ## Fixed firmware
+
+### 10 December 2026: 4.11.4 for the GL-MT3000 and GL-MT6000
+
+GL.iNet published 4.11.4 for both models on 10 December, on its release channel, and 4.11.5 on its
+testing channel. The 4.11.4 release note reads: "Patched vulnerability vdb-submit-1112986 and
+hardened rtty security (unresolved in firmware 4.11.3)." The 4.11.5 note lists one fix, for a
+router that could not reconnect to the same upstream Wi-Fi network after an upgrade to 4.11.
+
+We read the cloud client in all four images, each matching the SHA-256 our firmware mirror
+recorded, against 4.11.3 the same way as before. The fix to `virtual_ip_info` is unchanged: the
+AstroWarp module has the same instructions as in 4.11.3 (finding R-19). In 4.11.5 the checker it
+calls gains two text constants, a NUL character and `find`; the changed code was not read. The trust in GoodCloud is
+unchanged too (finding R-47): the program that receives and hands on cloud commands, and the
+modules that set the root password, relay to the router's management interface, start the remote
+terminal and replace the firewall rules, have the same instructions as in 4.11.3, and the
+management interface's request check (`oui/rpc.lua`) is the same file. The router still carries out
+a cloud command without checking who sent it. Two models, a reading of the compiled programs, not a
+test; it does not cover the clean-up.
 
 ### 28 November 2026: 4.11.3 for the GL-MT3000 and GL-MT6000
 

@@ -109,8 +109,15 @@ dials out to a relay so that someone on the cloud side can reach a terminal or t
 - It downloads a certificate authority file to `/tmp/ca.crt` from `ca.gl-inet.cn` or
   `ca.gl-inet.com` with `wget`, writes `/tmp/rtty.ini` with the identifier, host, port and token,
   and starts `/usr/sbin/rtty`.
-- Two switches control whether the cloud may do this, `rtty.general.ssh_en` and `web_en`. The
-  firmware's first-boot script sets **both to 1**.
+- The router has two settings for this, `rtty.general.ssh_en` and `web_en`, and the firmware's
+  first-boot script sets **both to 1**. They do not decide whether the cloud may do this: the
+  function that starts the remote terminal reads neither. *Corrected 10 December 2026:* this bullet
+  said the two switches control whether the cloud may do this. In GL-MT3000 4.11.3, and in GL-MT3000
+  and GL-MT6000 4.11.4 and 4.11.5 (the same file in all of them), the `run` function of the local
+  remote-terminal module that `rtty_run` calls names neither setting; the module only stores and
+  reports them. The GoodCloud page in these images has no control for them. On a GL-MT3600BE on
+  4.9.0, whose GoodCloud page still has the two switches, the same function does not read them
+  either. Read from the compiled modules' constants, not traced step by step; not a test.
 
 We did not read whether `wget` checks the certificate of the site it fetches the authority file
 from, or what `rtty` asks for before it hands over a shell.
