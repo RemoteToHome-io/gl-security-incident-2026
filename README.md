@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-10 23:22 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-11 07:56 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -57,6 +57,12 @@ GoodCloud's message service letting only GL.iNet send. If anyone else could send
 
 *Updated 10 December 2026:* the same holds for 4.11.4 and 4.11.5, read on the GL-MT3000 and the
 GL-MT6000 ([fixed firmware](#10-december-2026-4114-for-the-gl-mt3000-and-gl-mt6000)).
+
+*Added 11 December 2026:* one function of the management interface still asks for the current
+password: its own password change (`system.set_password`) passes the old password to a native
+function that checks it against the stored one before anything changes. The first bullet does not go
+through that function: the cloud's password setting runs `passwd` directly, with no old password. Read
+in the compiled code of GL-MT3000 and GL-MT6000 4.11.4 and 4.11.5; not tested.
 
 **Where the trust sits.** Binding a router to GoodCloud is the owner's step: it is started from the
 router's own web Admin Panel and completed by logging in on the GoodCloud website ([GL.iNet's

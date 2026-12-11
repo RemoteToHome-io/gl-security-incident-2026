@@ -571,6 +571,20 @@ unchanged, and the page does not mark the change. Its data still gives the same 
 00:00 UTC on 24 November. Our firmware mirror holds all four new versions (read on 3 December at
 04:43 UTC). We have not read those builds.
 
+*Updated 11 December 2026:* between 02:03 and 03:02 UTC on 11 December GL.iNet changed the page in three
+places, and by 04:00 UTC had undone one of them. The page does not mark the changes; the earlier text is
+in our copy of 02:03 UTC.
+
+- **GL-MT3000 and GL-MT6000** (one row of the table): resolved version 4.11.3 changed to **4.11.4**.
+  GL.iNet released 4.11.4 for both models on 10 December; we have read it
+  ([fixed firmware, 10 December](../README.md#10-december-2026-4114-for-the-gl-mt3000-and-gl-mt6000)).
+- **`vdb-submit-1112986`**, the remote-terminal configuration and certificate check, gains one line:
+  "Firmware fix: 1. Enforce TLS; 2. Enforce certificate validation; 3. Remove remote command
+  execution."
+- **RM4PE**, in the KVM table: at 03:02 UTC it had a row of its own, "1.10.1 and earlier", resolved
+  in 1.10.4; before, it was in the group of six KVMs resolved in 1.10.3. By 04:00 UTC the row was gone
+  and RM4PE was back in that group, as it still was at 07:53 UTC.
+
 Points we note:
 
 - **For the GL-MT3000 and GL-MT6000 the resolved version is 4.11.3,** one step above the 4.11.2 that

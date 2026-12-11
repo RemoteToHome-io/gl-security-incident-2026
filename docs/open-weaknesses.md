@@ -77,7 +77,7 @@ What the same channel offers besides the abused command, in that build:
 | Message | What it does on the router |
 |---|---|
 | attribute `system`, fields `strong_password` / `weak_password` | Sets the root password (`passwd -a sha256`), clears sessions, restarts the SSH server |
-| command `base.rpc`, `base.cmd` | Calls any function of the router's local management interface (`http://localhost/rpc`) with an internal header and no login |
+| command `base.rpc`, `base.cmd` | Calls any function of the router's local management interface (`http://localhost/rpc`) with an internal header and no login. *Added 11 December 2026:* the interface's own password change, `system.set_password`, still checks the old password (read in GL-MT3000 and GL-MT6000 4.11.4 and 4.11.5); the cloud's `system` setting sets the root password without it |
 | command `base.reboot` | Restarts the router |
 | command `base.reset` | Resets the firmware to factory state |
 | `ota` module | Starts a firmware upgrade from an address given in the message (*names only; body not read*). *27 November 2026: now read in the GL-MT3000 4.11.2 build.* The command takes an address, a checksum and a size from the message and passes them to the router's own online-upgrade function, with settings and packages kept. This module does not check the address; what the upgrade function itself then verifies we have not read |
@@ -118,6 +118,9 @@ dials out to a relay so that someone on the cloud side can reach a terminal or t
   reports them. The GoodCloud page in these images has no control for them. On a GL-MT3600BE on
   4.9.0, whose GoodCloud page still has the two switches, the same function does not read them
   either. Read from the compiled modules' constants, not traced step by step; not a test.
+  *Updated 11 December 2026:* the `run` function has now been read instruction by instruction in
+  GL-MT3000 4.11.4 and GL-MT6000 4.11.5 (377 instructions, the same file in all four 4.11.4 and 4.11.5
+  images): it reads neither setting, nor the binding, nor any password. Still not a test.
 
 We did not read whether `wget` checks the certificate of the site it fetches the authority file
 from, or what `rtty` asks for before it hands over a shell.
