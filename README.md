@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-11 07:56 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-13 22:25 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -607,7 +607,11 @@ is as we wrote it. See [4 December](#4-december-2026-glinet-says-it-ran-the-root
 first shipped on 5 December 2024 (R-5). It was there for both. That the 20 November attack used
 it is established. That the older backdoor was installed through it is not: 48 of the first 49
 routers were bound to GoodCloud before their install date and most had no public address, which
-points at GoodCloud and does not prove it.
+points at GoodCloud and does not prove it. *Corrected 13 December 2026:* 5 December 2024 is the
+earliest release we found the flaw in, GL-MT3000 4.7.0; GL-MT3000 4.6.9 of 30 October 2024 does
+not have it. It came with a new build of the cloud package, and we have not read every model's
+releases from before that date, so "first shipped" said more than we checked
+([technical breakdown](docs/technical-breakdown.md)).
 
 **Why we treat them as separate.** These are measurements, not a judgement about who was behind
 either:

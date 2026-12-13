@@ -245,7 +245,7 @@ the dates below are from our own lookups and match theirs.
 
 | Date | What happened | How we know |
 |---|---|---|
-| 5 December 2024 | The flaw first ships, in GL-MT3000 4.7.0 | Verified, R-5 |
+| 5 December 2024 | The flaw first ships, in GL-MT3000 4.7.0. *Corrected 13 December 2026:* the earliest release we found it in; other models' earlier releases were not read | Verified, R-5 |
 | 4 July 2025 | Three names registered in just over eight minutes at two registrars; certificates the next day | Verified, A-10, A-11 |
 | 18 and 19 August 2025 | A fourth name registered; fresh certificates for all four within fifteen minutes the next morning | Verified, A-10, A-11 |
 | 15 September 2025 | The first install we hold, with the loader that uses those names | Verified, R-18 |
