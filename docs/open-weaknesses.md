@@ -173,6 +173,19 @@ turned off
 ([post 22](https://forum.gl-inet.com/t/found-other-malware-while-looking-for-11-20-evidence/73097/22)).
 Check those settings after every upgrade.
 
+*Added 15 December 2026:* GL.iNet staff say that GoodCloud's main switch,
+`gl-cloud.@cloud[0].enable`, keeps its value on an upgrade with Keep Settings, and that the two
+remote-terminal settings being set to 1 does not enable remote SSH or web access while that switch
+is off ([post 149](https://forum.gl-inet.com/t/quickly-check-if-your-router-is-under-attack/73070/149);
+[its entry](gl-statements.md#glinet-staff-posts-in-the-forum)). What we read in the GL-MT3000
+4.11.4 image fits that: GoodCloud's start-up script returns at once unless the main switch is `1`,
+the image's own GoodCloud settings do not set it, and a first-boot script sets both remote-terminal
+settings to 1, so seeing them at 1 after an upgrade or a reset matches the firmware's default. The same
+first-boot code also copies any cloud options left in an older settings file (`glconfig`, section
+`cloud`) into GoodCloud's settings. Whether that can turn the main switch back on, as the owner
+above reports for an upgrade to 4.11.0, we have not tested, and the post does not say which
+firmware versions it covers. The advice stands: check the main switch after every upgrade.
+
 ## 5. The fixed handler may still trust values it reads back from its own state file
 
 *Lead. Read in part in the GL-MT3000 4.11.1 cloud client (package build git-2026.323); not
