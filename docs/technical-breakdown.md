@@ -33,6 +33,8 @@ where they stand.
   the two builds of it that we read, the clean-up script is longer and also removes the older
   backdoor's files and restores the keep list (finding R-40). We have not tested it on a device. What this page
   says about the clean-up describes the first round.
+- *Added 24 December 2026:* the same input check was in a GL-BE14000 test build by 29 October, 22 days
+  before the attack ([the builds](#the-check-was-in-test-builds-before-the-attack), finding R-69).
 
 ## The component
 
@@ -632,6 +634,58 @@ and an upgrade without settings.
 **KVMs.** The same test on an RM1, upgraded from 1.10.2 to 1.10.3 through its web interface with
 the configuration kept: a boot script and an added SSH key both survived, and the script ran at
 the first boot (finding K-12, [kvm-firmware.md](kvm-firmware.md)).
+
+### The check was in test builds before the attack
+
+*Added 24 December 2026* (finding R-69). These are the test builds we have read from the eight weeks
+before the attack, with the first fixed stable build of the GL-MT3000 for comparison. "Seen" is when our
+[firmware mirror](https://gl-fw.remotetohome.io/) first found the build on GL.iNet's list, in UTC; it
+looks a few times a day, so a build can have been listed some hours earlier. The attack of
+20 November falls between the last two rows.
+
+| Build | Seen (2026) | `gl-sdk4-cloud` build | Checker file | `virtual_ip_info` | SHA-256 begins |
+|---|---|---|---|---|---|
+| [GL-MT3000 4.11.1 beta1](https://gl-fw.remotetohome.io/firmware/mt3000/testing/mt3000-4.11.1_beta1-1148-0929-1790679957.tar) | 29 Sept 12:17 | git-2026.240.26473-4c68d9a | not there | **no check** | `caf8d1f1a73f71e7` |
+| [GL-BE14000 4.11.0 beta4](https://gl-fw.remotetohome.io/firmware/be14000/testing/be14000-4.11.0_beta4-1109-1012-1791810146.bin) | 13 Oct 18:15 | 26.240.26473~4c68d9a | not there | **no check** | `85c68e4559348abb` |
+| [GL-BE14000 4.11.0 beta5](https://gl-fw.remotetohome.io/firmware/be14000/testing/be14000-4.11.0_beta5-1114-1023-1792756895.bin) | 24 Oct 12:15 | 26.289.35918~856af2b | called, but not there | refuses every message | `c74f734022997aa7` |
+| [GL-BE14000 4.11.0 beta6](https://gl-fw.remotetohome.io/firmware/be14000/testing/be14000-4.11.0_beta6-1118-1029-1793240152.bin) | 29 Oct 06:17 | 26.300.06576~f83b61b | there | checks the input | `2f5cbc56d2f6e0d5` |
+| [GL-MT3000 4.11.1 beta2](https://gl-fw.remotetohome.io/firmware/mt3000/testing/mt3000-4.11.1_beta2-1149-1106-1793956271.tar) | 6 Nov 13:20 | git-2026.240.26473-4c68d9a | not there | **no check** | `4719d3072b24d717` |
+| [GL-MT3600BE 4.11.0 beta1](https://gl-fw.remotetohome.io/firmware/mt3600be/testing/mt3600be-4.11.0_beta1-1201-1111-1794390389.bin) | 11 Nov 13:21 | 26.307.27661~efef880 | there | checks the input | `ccfd605f7b279182` |
+| [GL-AXT1800 4.8.4 beta2](https://gl-fw.remotetohome.io/firmware/axt1800/testing/axt1800-4.8.4_beta2-974-1111-1794400198.tar) | 12 Nov 07:23 | git-2026.079.37477-54c8134 | not called | **no check** | `e1d7010b6fe0a55b` |
+| [GL-MT3600BE 4.11.0 beta2](https://gl-fw.remotetohome.io/firmware/mt3600be/testing/mt3600be-4.11.0_beta2-1204-1113-1794568402.bin) | 16 Nov 01:20 | 26.307.27661~efef880 | there | checks the input | `f7fe329a7d0fb786` |
+| [GL-MT3000 4.11.1, stable](https://gl-fw.remotetohome.io/firmware/mt3000/release/mt3000-4.11.1_release3-1221-1122-1795355349.tar) | 22 Nov 16:33 | git-2026.323.29141-d7574f9 | there | checks the input | `d511cc5c9158af69` |
+
+- **The check is the same one as in the fixed firmware.** The handler has the same 394 instructions in
+  GL-BE14000 beta5 and beta6 and in both GL-MT3600BE builds. Against the stable GL-MT3000 4.11.1 only
+  internal slot numbers differ. The checker, where it is there, has the same instructions as in 4.11.1.
+- **Beta5 has half of it.** Its AstroWarp module asks for `mpifd.parameter_validator`, and no file of
+  that name is anywhere in the image. The handler then logs "no parameter_validator ~" and returns
+  before it builds any command. So the attacked command does nothing there, good message or bad.
+- **The builds without it are the old code.** In GL-MT3000 4.11.1 beta1 and beta2 the AstroWarp module
+  is the same file as in the stable 4.11.0. In GL-BE14000 beta4 the handler has the same 375
+  instructions.
+- **GL.iNet's own dates are earlier still.** The package build numbers read as a year and a day of the
+  year. The cloud package in beta5 is 26.289, which is 16 October; so is the package that holds the
+  checker in beta6 (`gl-sdk4-mpifd` 26.289.35441). Those stamps are GL.iNet's; the "Seen" dates are
+  ours.
+- **A stable release after that date still had the flaw, by GL.iNet's own report.** It lists GL-E5800
+  4.10.2 as affected; our mirror first saw that release on the stable list on 16 November. We have not
+  read that build.
+- **None of the eight test builds in the table carries the clean-up script** of the security firmware.
+  Do not use one to clean a router that was hit.
+
+What this does not show:
+
+- **Why the check was added,** or whether GL.iNet knew then that the flaw could be abused. A check like
+  this is also ordinary hardening. GL.iNet's timeline says that on 20 November at 03:55 UTC it
+  identified the routes by which commands could reach devices, the AstroWarp component among them.
+  Neither the timeline, nor its report on this flaw, nor its advisories page mentions a check in
+  earlier test builds (read on 24 December).
+- **That these are the first builds with it.** They are the ones we have read. Our mirror lists other
+  test builds of October and November that we have not opened, among them GL-BE10000 4.11.0 beta1 of
+  12 October and the nightly builds of several models.
+- **How a device behaves.** This is a reading of the compiled programs. We have not sent the message to
+  a router running any of these builds.
 
 ## What is still open
 

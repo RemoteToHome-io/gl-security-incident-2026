@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-15 09:25 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-24 10:02 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -31,6 +31,27 @@ partner supporting our common customers.
 [all findings](docs/findings.md)
 
 ## Latest findings
+
+### 24 December 2026: The router fix was in a test build three weeks before the attack
+
+The check that closes the router flaw used on 20 November was already in GL.iNet's test firmware
+before that day. The earliest complete copy we have found is in GL-BE14000 4.11.0 beta6, which our
+firmware mirror first saw on GL.iNet's testing list on 29 October 2026, 22 days before the attack.
+The beta before it, on that list by 24 October, has the new handler but not the checker file it
+calls, so it refuses every such message. The first stable build we have read with the check is
+GL-MT3000 4.11.1, of 22 November, two days after the attack.
+
+Other test builds of those weeks did not have it: GL-MT3000 4.11.1 beta2, on the list by
+6 November, and GL-AXT1800 4.8.4 beta2, by 12 November, still carry the flaw.
+
+**If your GL-MT3000 runs 4.11.1 beta1 or beta2, update it.** Both have the flaw although the version
+number is 4.11.1. The stable 4.11.1 and the stable versions after it check the input.
+
+We do not know why the check was added, or whether GL.iNet knew then that the flaw could be abused:
+a check like this is also ordinary hardening. GL.iNet's timeline, its report on this flaw and its
+advisories page do not mention these builds (read on 24 December). This is from reading the compiled
+programs, not from a test on a device, and there are test and nightly builds of October and November
+that we have not read. [The builds, with dates and checksums](docs/technical-breakdown.md#the-check-was-in-test-builds-before-the-attack) (finding R-69).
 
 ### 9 December 2026: What the fix closed, and the trust in GoodCloud that it leaves in place
 
@@ -541,7 +562,8 @@ on 22 November and are withholding it until it is fixed.
    command arrived over that channel, whether or not AstroWarp was in use. GL.iNet has not said
    when the cloud side became usable by an outsider. The client is shipped as compiled code and
    we have not found its source in GL.iNet's published repositories, so nobody outside the
-   company was in a position to review it.
+   company was in a position to review it. *Added 24 December 2026:* the check that closes it was in
+   a test build for another model by 29 October ([latest findings](#24-december-2026-the-router-fix-was-in-a-test-build-three-weeks-before-the-attack)).
 2. **This is not limited to one model, and it is not rare on the routers we manage.** Of 216
    routers we have reached so far, 175 show the attack of 20 November, an older backdoor, or both:
    a root remote shell on 25 (GL-AXT1800 and GL-MT6000), an older backdoor installed and running
@@ -1294,6 +1316,13 @@ terminal and replace the firewall rules, have the same instructions as in 4.11.3
 management interface's request check (`oui/rpc.lua`) is the same file. The router still carries out
 a cloud command without checking who sent it. Two models, a reading of the compiled programs, not a
 test; it does not cover the clean-up.
+
+*Corrected 24 December 2026:* what this says about 4.11.5 is true of the testing build of 10 December.
+The stable 4.11.5, released on 18 December for both models, does not have the changed checker: its
+cloud client and checker have the same instructions as in 4.11.4.
+
+*Added 24 December 2026:* two test builds of the GL-MT3000 numbered 4.11.1, beta1 and beta2, have the
+flaw. The stable 4.11.1 is the first build of that model in which we have read the fix ([the builds](docs/technical-breakdown.md#the-check-was-in-test-builds-before-the-attack)).
 
 ### 28 November 2026: 4.11.3 for the GL-MT3000 and GL-MT6000
 
