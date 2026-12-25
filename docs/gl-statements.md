@@ -482,10 +482,13 @@ Added on 15 and 16 October 2026, five weeks before the attack:
 
 Other reports added to the same repository since mid-October. The site notice, as we read it at
 19:07 UTC, does not link any of these, and GL.iNet has not connected them to the incident. We
-read them on 23 November 2026 at 20:30 UTC:
+read them on 23 November 2026 at 20:30 UTC. *Added 25 December 2026:* the first row is a later
+report, read on 25 December at 09:05 UTC. It does not mention the incident, and neither the site
+notice nor the advisories page links it.
 
 | Report | Added (UTC) | What GL.iNet states |
 |---|---|---|
+| [Improper validation of NAS FTP configuration on GL-XE3000](https://github.com/gl-inet/CVE-issues/blob/main/4.0.0/Improper%20Validation%20of%20NAS%20FTP%20Configuration%20on%20GL-XE3000.md) | 25 December, 09:02 | GL-XE3000 4.8.3 (release 3, build 902). The FTP settings of the router's network storage do not adequately separate the folder settings a user enters from the FTP service's own configuration, so a user who can change those settings may be able to change more of that configuration than intended. GL.iNet asserts no further impact, says the full range of affected versions is not established, and names no fixed version. 4.8.3 is the last stable version before this model's security firmware (4.8.4, then 4.8.5); the report does not say whether those are affected. |
 | [Login timestamp enumeration allows authentication bypass in `gl_nas_sys`](https://github.com/gl-inet/CVE-issues/blob/main/4.0.0/Login%20Timestamp%20Enumeration%20Allows%20Authentication%20Bypass%20in%20GL.iNet%20gl_nas_sys.md) | 23 November, 18:27 | The router's network-storage service runs as root. Its session token is the MD5 digest of the login time in whole seconds. Someone with access to the router's internal network who can estimate when a user logged in to network storage through the mobile app can try nearby times, and, while that session is still held, act as that user on the storage management functions: list, add, delete and change storage users. No login is needed. Twenty router models are listed. For the GL-MG1300, GL-MT6000 and GL-MT3000 it is "already fixed in 4.11.1"; for the other seventeen an "expected fix" version is given. For thirteen of those it is the version of the model's security firmware. The four exceptions: GL-MT2500 (4.7.5; the security firmware is 4.7.14), GL-A1300 and GL-B3000 (4.5.24; neither model is in the notice's security firmware list), and GL-BE14000 (4.9.3 affected, expected fix 4.9.4). |
 | [HTTP response header injection and response splitting via download filename on GL-MT3000](https://github.com/gl-inet/CVE-issues/blob/main/4.0.0/HTTP%20response%20header%20injection%20and%20response%20splitting%20via%20download%20filename%20on%20GL-MT3000.md) | 19 October, 02:34 | GL-MT3000 4.9.0 (build of 2 September 2026). A logged-in user of the download function can put extra headers into the router's reply through the file name. Shown by the reporter in an emulated system, not on a device. It does not get around the login. |
 | [Insufficient input validation in WireGuard client configuration on GL-MT3000](https://github.com/gl-inet/CVE-issues/blob/main/4.0.0/Insufficient%20input%20validation%20in%20WireGuard%20client%20configuration%20on%20GL-MT3000.md) | 19 October, 02:34 | GL-MT3000 4.9.0. A logged-in user can store line breaks and shell characters in the WireGuard client settings file. GL.iNet calls this "a review draft, not a confirmed remote code execution advisory": no place where the stored text is run has been shown. |
@@ -504,7 +507,7 @@ Points we note, from our own data:
 - Our test RM1 was running V1.10.1 on 21 November 2026, and the 1.10.2 images are dated
   21 November. So the three RM1 reports of 16 October describe the firmware that was in use
   when the attack happened.
-- The network-storage report gives 4.9.4 as the expected fix for the GL-BE14000. The security
+- The `gl_nas_sys` report gives 4.9.4 as the expected fix for the GL-BE14000. The security
   firmware GL.iNet lists for that model is 4.9.3, which the report names as affected. Going by
   GL.iNet's own report, a GL-BE14000 on the security firmware still has that flaw. We have not
   tested the network-storage flaw or its fix on any device.
