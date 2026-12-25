@@ -13,7 +13,7 @@ nothing that identifies an owner, a network or a device. Every statement here sa
 from and how it was checked. Corrections and findings from anyone are welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Last reviewed: 2026-12-25 12:15 UTC.** GL.iNet's notice changes; read
+**Last reviewed: 2026-12-25 21:28 UTC.** GL.iNet's notice changes; read
 [the current version](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056)
 as well.
 
@@ -31,6 +31,18 @@ partner supporting our common customers.
 [all findings](docs/findings.md)
 
 ## Latest findings
+
+### 25 December 2026: GL.iNet has taken GoodCloud remote management out of its Android app, "for security reasons"
+
+By its release note, version 2.10.0 of GL.iNet's Android app, updated on 25 December, no longer offers
+remote management through GoodCloud. The note calls the removal temporary, until all security fixes
+and updates are complete. It gives no date and does not say which fixes are still to come. The iPhone
+app had not changed when we read Apple's US store the same day.
+
+**This is a change to the app, not to your router.** The note does not mention the GoodCloud website or
+the router's own connection to GoodCloud, and we have not tested whether either has changed. If you do
+not need GoodCloud, [switch it off on the router itself](docs/open-weaknesses.md#3-unbinding-does-not-stop-the-cloud-client).
+[What the note states, and what we checked](docs/gl-statements.md#the-android-app-25-december-2026).
 
 ### 24 December 2026: The router fix was in a test build three weeks before the attack
 

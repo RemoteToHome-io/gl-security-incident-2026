@@ -601,6 +601,33 @@ Points we note:
   arrived, the AstroWarp flaw was present after 4.7.4. The table does not say which of the four
   reports each row refers to.
 
+## The Android app, 25 December 2026
+
+GL.iNet updated its Android app on 25 December 2026. We read the release note of version 2.10.0 on
+[Google Play](https://play.google.com/store/apps/details?id=xyz.goodcloud.glinet&hl=en&gl=US) that day
+at 21:21 UTC and saved a copy. Forum user gt94sss2 had reported the change at 17:27 UTC
+([post 363](https://forum.gl-inet.com/t/2026-11-20-gl-inet-security-notice-goodcloud-kvm-routers/73056/363)).
+
+What it states:
+
+- "For security reasons, remote management via GoodCloud has been temporarily removed."
+- The feature will return once all security fixes and updates are complete. The note gives no date and
+  does not say which fixes are still to come.
+- Viewing, downloading and uploading files on the router's network storage has been removed as well.
+  The note gives no reason for this.
+
+Points we note:
+
+- **The note is about the app.** It does not mention the GoodCloud website or the routers' own
+  connection to GoodCloud. We have not tested whether either has changed.
+- **The iPhone app had not changed.** In Apple's US store, read at the same time, it was still version
+  2.9.0 of 2 November 2026.
+- **GL.iNet's other pages do not mention it.** We checked the site notice, the timeline of 4 December
+  and the advisories page, as saved on 25 December at 21:17 UTC.
+- **On network storage:** GL.iNet's report of 23 November on `gl_nas_sys`
+  ([above](#glinets-published-vulnerability-reports)) concerns logins to network storage made through
+  the phone app. The release note does not connect the two.
+
 ## GL.iNet staff posts in the forum
 
 This section records, in time order, what GL.iNet staff said about the incident in the public forum
